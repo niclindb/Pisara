@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Card, LinkButton } from "@/components/ui";
+import { gameOfTheDay } from "@/lib/games/pick";
+import type { DailyGame } from "@/lib/games/list";
 import { loadHome, type HomeView, type LessonCard } from "@/lib/jobs/learner";
 import { loadTopicChoices } from "@/lib/jobs/topics";
 import { INBOX_LIMIT } from "@/lib/rules/constants";
@@ -16,7 +18,7 @@ export const metadata: Metadata = { title: "Home" };
 
 // Home (B5, B6, B7, C7, D3, D6): the current lesson on top, the other waiting
 // lessons, then the weekly recap, the latest milestone, one suggested topic to
-// add, and the learner's topics with Start. It never mentions how many
+// add, today's game of the day, and the learner's topics with Start. It never mentions how many
 // lessons Home can hold.
 
 export default async function HomePage() {
@@ -31,6 +33,7 @@ export default async function HomePage() {
   const doneForToday = home.waiting.length < INBOX_LIMIT && home.extrasLeftToday === 0;
   const [current, ...others] = home.waiting;
   const suggested = suggestTopic(choices.topics);
+  const game = gameOfTheDay(now);
   const suggestedParent = suggested?.parentId ? choices.topics.find((t) => t.id === suggested.parentId) : undefined;
 
   return (
@@ -121,6 +124,8 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      {game && <GameOfTheDay game={game} />}
 
       {topicsOn.length > 0 && (
         <section aria-labelledby="topics-heading">
@@ -247,6 +252,41 @@ function CurrentLesson({ lesson }: { lesson: LessonCard }) {
         <LinkButton href={`/lessons/${lesson.lessonId}`} className="mt-5">
           Begin lesson
         </LinkButton>
+      </div>
+    </section>
+  );
+}
+
+// One free daily web game, the same for everyone, changing at midnight
+// Eastern. It opens on the game's own site in a new tab.
+function GameOfTheDay({ game }: { game: DailyGame }) {
+  return (
+    <section aria-labelledby="game-heading" className="border-t border-hairline pt-5">
+      <h2 id="game-heading" className="font-sans! text-[15px] font-medium text-text-muted">
+        Game of the day · {game.category}
+      </h2>
+      <div className="mt-1 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0 flex-1">
+          <p className="font-heading text-[22px] font-bold">{game.name}</p>
+          <p className="mt-1 max-w-xl">{game.note}</p>
+          <p className="mt-1 text-[15px] text-text-muted">
+            Free, on its own site. Found through{" "}
+            <a href="https://listdle.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-accent">
+              Listdle<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            .
+          </p>
+        </div>
+        <a
+          href={game.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-border bg-surface px-4 font-medium text-text transition-colors hover:bg-page"
+        >
+          Play {game.name}
+          <span aria-hidden>↗</span>
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
       </div>
     </section>
   );
