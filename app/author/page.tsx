@@ -72,7 +72,7 @@ function RecentRuns({ runs }: { runs: JobRun[] }) {
       {runs.length === 0 ? (
         <p className="text-text-muted">No daily runs yet. The first one goes out at 8am Eastern after the site is live.</p>
       ) : (
-        <table className="w-full text-left text-[15px]">
+        <table className="w-full text-left text-[14px] sm:text-[15px]">
           <caption className="sr-only">The last {runs.length} daily runs, newest first</caption>
           <thead className="text-text-muted">
             <tr>

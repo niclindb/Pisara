@@ -26,6 +26,7 @@ export function PathLine({
   goal = true,
   year,
   label,
+  quietFocus = false,
 }: {
   path: TopicPath;
   /** The stop drawn large. With none, every stop is shown. */
@@ -39,6 +40,8 @@ export function PathLine({
   goal?: boolean;
   year: number;
   label: string;
+  /** Draw the large stop in ink, not the accent: for a stop that isn't ready to read yet. */
+  quietFocus?: boolean;
 }) {
   const { stops } = path;
   const at = focusId ? stops.findIndex((s) => s.lessonId === focusId) : -1;
@@ -72,7 +75,7 @@ export function PathLine({
         return (
           <li key={key} className={`relative pl-12 ${big ? "pt-1 pb-8" : "pb-5"} ${row.kind === "gap" ? "pb-6" : ""}`}>
             <Rail inbound={inbound} outbound={outbound} center={big ? 22 : 12} dashed={row.kind === "gap"} />
-            <Marker row={row} />
+            <Marker row={row} quiet={quietFocus} />
             <RowBody row={row} focus={focus} links={links} year={year} />
           </li>
         );
@@ -95,7 +98,7 @@ function Rail({ inbound, outbound, center, dashed }: { inbound: boolean | null; 
   );
 }
 
-function Marker({ row }: { row: Row }) {
+function Marker({ row, quiet }: { row: Row; quiet: boolean }) {
   if (row.kind === "gap") return null;
   if (row.kind === "goal") {
     return (
@@ -104,8 +107,8 @@ function Marker({ row }: { row: Row }) {
   }
   if (row.focus) {
     return (
-      <span aria-hidden className="absolute left-[6.5px] top-[9px] size-7 rounded-full border-[5px] border-bright bg-page">
-        <span className="absolute inset-[3px] rounded-full bg-accent-fill" />
+      <span aria-hidden className={`absolute left-[6.5px] top-[9px] size-7 rounded-full border-[5px] bg-page ${quiet ? "border-text" : "border-bright"}`}>
+        {!quiet && <span className="absolute inset-[3px] rounded-full bg-accent-fill" />}
       </span>
     );
   }
