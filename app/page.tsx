@@ -33,7 +33,8 @@ export default async function Landing() {
               One short lesson a day, on <em className="font-normal">topics you choose</em>.
             </h1>
             <p className="mt-5 max-w-xl text-[18px] text-hero-muted">
-              A few minutes of reading and a quick quiz each morning. Drop by drop, it adds up.
+              A few minutes of reading with your morning coffee, and a quick quiz if you want to see what stuck. Drop by
+              drop, it adds up.
             </p>
             <p className="mt-6">
               <LinkButton href="/explore" variant="bright">
@@ -70,7 +71,10 @@ export default async function Landing() {
           <h2 id="topics-heading" className="mb-2 text-[28px] sm:text-[32px]">
             Try a lesson first
           </h2>
-          <p className="mb-6 text-text-muted">The first lesson in every topic is free to read, no account needed.</p>
+          <p className="mb-6 text-text-muted">
+            Read a topic&rsquo;s first lesson now, no account needed. Signing up is free too, and brings you one short
+            lesson a day.
+          </p>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {topics.map((t) => (
               <li key={t.id}>

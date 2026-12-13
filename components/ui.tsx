@@ -36,7 +36,7 @@ export function PageTitle({ children, eyebrow }: { children: ReactNode; eyebrow?
 }
 
 const inputClass =
-  "mt-1 block w-full rounded-control border border-border bg-surface px-3 py-2.5 text-text placeholder:text-text-muted";
+  "mt-1 block w-full rounded-control border border-border bg-surface px-3 py-2.5 text-text placeholder:text-text-muted aria-[invalid=true]:border-danger";
 
 export function Field({
   label,

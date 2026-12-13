@@ -6,12 +6,23 @@ import { CategoryHeading, TopicTreeList } from "@/components/topic-tree";
 import { Button, ErrorList, Field } from "@/components/ui";
 import type { TopicChoices } from "@/lib/jobs/topics";
 import { MANY_TOPICS } from "@/lib/rules/constants";
-import { DISPLAY_NAME_MAX } from "@/lib/rules/onboarding";
+import { DEFAULT_INTEREST, DISPLAY_NAME_MAX } from "@/lib/rules/onboarding";
 import { finishOnboardingAction } from "./actions";
 
-export function OnboardingForm({ choices, zones }: { choices: TopicChoices; zones: string[] }) {
+export function OnboardingForm({
+  choices,
+  zones,
+  startWith = null,
+}: {
+  choices: TopicChoices;
+  zones: string[];
+  /** A topic to start turned on: the one they signed up from. */
+  startWith?: string | null;
+}) {
   const [interest, setInterest] = useState<Record<string, number>>(() =>
-    Object.fromEntries(choices.topics.map((t) => [t.id, t.interest])),
+    Object.fromEntries(
+      choices.topics.map((t) => [t.id, t.id === startWith && t.interest === 0 ? DEFAULT_INTEREST : t.interest]),
+    ),
   );
   const [name, setName] = useState("");
   const [timeZone, setTimeZone] = useState("America/New_York");

@@ -5,10 +5,17 @@ import { afterSignIn, currentUser } from "@/lib/server/auth";
 import { safeNext } from "@/lib/server/paths";
 import { SignInForm } from "./sign-in-form";
 
-export const metadata: Metadata = { title: "Sign in" };
+type Params = { searchParams: Promise<{ next?: string | string[]; start?: string | string[] }> };
 
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
-  const { next: raw } = await searchParams;
+// "Sign up" links arrive with start=1: same form, titled for someone new.
+export async function generateMetadata({ searchParams }: Params): Promise<Metadata> {
+  const { start } = await searchParams;
+  return { title: start === "1" ? "Start free" : "Sign in" };
+}
+
+export default async function SignInPage({ searchParams }: Params) {
+  const { next: raw, start } = await searchParams;
+  const isNew = start === "1";
   const next = safeNext(typeof raw === "string" ? raw : null);
   const user = await currentUser();
   if (user) redirect(afterSignIn(user, next));
@@ -22,7 +29,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
           <Wordmark />
         </div>
         <Card>
-          <h1 className="mb-5 text-[28px]">Sign in</h1>
+          <h1 className="mb-5 text-[28px]">{isNew ? "Start free" : "Sign in"}</h1>
           <SignInForm next={next} />
         </Card>
       </main>

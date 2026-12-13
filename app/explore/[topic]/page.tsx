@@ -11,6 +11,7 @@ import { loadTopicChoices } from "@/lib/jobs/topics";
 import { levelName } from "@/lib/rules/levels";
 import { currentUser } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
+import { signUpFor } from "@/lib/server/paths";
 
 const isId = (id: string) => /^[0-9a-f-]{36}$/i.test(id);
 
@@ -85,7 +86,7 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
           {preview && (
             <LinkButton href={`/explore/${topic.id}/preview`}>Read the first lesson free</LinkButton>
           )}
-          <LinkButton href="/sign-in" variant="secondary">
+          <LinkButton href={signUpFor(topic.id)} variant="secondary">
             Sign up
           </LinkButton>
         </Card>

@@ -16,16 +16,19 @@ type Done = Extract<QuizOutcome, { ok: true }>;
 
 /**
  * `grade` is a server action: the learner's quiz (saved, with review) or the
- * free preview (nothing saved). `next` is what to offer once done or skipped.
+ * free preview (nothing saved, so `saves` is false). `next` is what to offer once done or skipped.
  */
 export function LessonQuiz({
   quiz: fromServer,
   grade,
   next,
+  saves = true,
 }: {
   quiz: QuizView | null;
   grade: (answers: { lesson: SubmittedAnswer[]; review: SubmittedAnswer[] }) => Promise<QuizOutcome>;
   next: ReactNode;
+  /** False for the free preview: nothing is kept, so don't promise review. */
+  saves?: boolean;
 }) {
   // Keep the questions as first shown: after grading, the page refreshes without the review questions.
   const [quiz] = useState(fromServer);
@@ -142,7 +145,10 @@ export function LessonQuiz({
         <div ref={resultsRef} tabIndex={-1} role="status" className="mt-6 space-y-5 outline-none">
           <p className="text-[18px] font-medium">
             {right} of {questions.length} right.
-            {right < questions.length && " The ones you missed come back for review later."}
+            {right < questions.length &&
+              (saves
+                ? " The ones you missed come back for review later."
+                : " Once you've signed up, the questions you miss come back the next day for review.")}
           </p>
           {result.suggestReread && (
             <p>

@@ -190,8 +190,13 @@ function Hero({ home, year }: { home: HomeView; year: number }) {
     );
   } else if (home.state === "waiting") {
     const n = home.waiting.length;
-    headline = `Welcome back${name}.`;
-    line = n === 1 ? "Your lesson is ready." : `You have ${n} lessons waiting.`;
+    if (home.firstVisit) {
+      headline = `Welcome to Pisara${name}.`;
+      line = n === 1 ? "Your first lesson is ready." : `Your first ${n} lessons are ready. Start with whichever you like.`;
+    } else {
+      headline = `Welcome back${name}.`;
+      line = n === 1 ? "Your lesson is ready." : `You have ${n} lessons waiting.`;
+    }
   } else if (home.state === "paused") {
     headline = `Lessons are paused${name}.`;
     line = (

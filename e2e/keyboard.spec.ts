@@ -46,7 +46,7 @@ test("onboarding works from the keyboard", async ({ page, context }) => {
   await tabTo(page, /Start learning/);
   await page.keyboard.press("Enter");
   await page.waitForURL("**/home");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Welcome back");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Welcome to Pisara");
 });
 
 test("a lesson quiz works from the keyboard", async ({ page, context }) => {

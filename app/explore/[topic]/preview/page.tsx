@@ -6,6 +6,7 @@ import { LessonQuiz } from "@/components/lesson-quiz";
 import { Card, LinkButton } from "@/components/ui";
 import { openLessonPage, previewLessonId } from "@/lib/jobs/learner";
 import { currentUser } from "@/lib/server/auth";
+import { signUpFor } from "@/lib/server/paths";
 import { db } from "@/lib/server/db";
 import { gradePreviewQuizAction } from "../../actions";
 
@@ -34,7 +35,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ topic:
         Want one of these every day?
       </h2>
       <p className="mt-1 mb-4 text-text-muted">Pick your topics and get a short lesson each morning. It&rsquo;s free.</p>
-      <LinkButton href="/sign-in">Sign up</LinkButton>
+      <LinkButton href={signUpFor(topic)}>Sign up</LinkButton>
     </Card>
   );
 
@@ -54,7 +55,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ topic:
         body={lesson.body}
       />
       <PracticeProblems problems={lesson.problems} />
-      <LessonQuiz quiz={lesson.quiz} grade={gradePreviewQuizAction.bind(null, lesson.id)} next={next} />
+      <LessonQuiz quiz={lesson.quiz} grade={gradePreviewQuizAction.bind(null, lesson.id)} next={next} saves={false} />
     </LessonPageFrame>
   );
 }
