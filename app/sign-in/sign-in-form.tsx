@@ -25,7 +25,7 @@ export function SignInForm({ next = null }: { next?: string | null }) {
   if (state.status === "sent") {
     return (
       <div role="status" className="space-y-4">
-        <h2 className="text-[22px]">Check your email</h2>
+        <h2 className="text-[26px] font-light tracking-[-0.01em]">Check your email</h2>
         <p>
           We sent a sign-in link to <strong className="break-all">{state.email}</strong>. It works once, for 15 minutes, on any device.
         </p>
@@ -66,7 +66,7 @@ export function SignInForm({ next = null }: { next?: string | null }) {
       <Button disabled={pending} className="w-full sm:w-auto">
         {pending ? "Sending…" : "Send me a link"}
       </Button>
-      <p className="text-[15px] text-text-muted">No password. New here? The same link creates your account.</p>
+      <p className="text-[15px] text-text-muted">New here? The same link creates your account.</p>
     </form>
   );
 }

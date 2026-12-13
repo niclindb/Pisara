@@ -39,7 +39,7 @@ export function PageTitle({ children, note }: { children: ReactNode; note?: Reac
 }
 
 const inputClass =
-  "mt-1 block w-full rounded-control border border-border bg-surface px-3 py-2.5 text-text placeholder:text-text-muted aria-[invalid=true]:border-danger";
+  "mt-1.5 block min-h-12 w-full rounded-[10px] border border-border bg-page px-4 py-2.5 text-text placeholder:text-text-muted transition-colors hover:border-text focus:border-text aria-[invalid=true]:border-danger";
 
 export function Field({
   label,
@@ -56,7 +56,7 @@ export function Field({
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return (
     <label className="block">
-      <span className="font-medium">{label}</span>
+      <span className="font-semibold">{label}</span>
       {hint && (
         <span id={`${id}-hint`} className="block text-[15px] text-text-muted">
           {hint}

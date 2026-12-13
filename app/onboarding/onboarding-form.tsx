@@ -57,11 +57,11 @@ export function OnboardingForm({
   };
 
   if (!choices.topics.some((t) => t.pickable)) {
-    return <p className="mt-8 rounded-card border border-hairline bg-surface p-6">The first topics are still being written. Check back soon.</p>;
+    return <p className="mt-8 text-text-muted">The first topics are still being written. Check back soon.</p>;
   }
 
   return (
-    <form onSubmit={submit} className="mt-8 space-y-10" noValidate>
+    <form onSubmit={submit} className="mt-10 space-y-14" noValidate>
       <section aria-labelledby="topics-heading">
         <h2 id="topics-heading" className="mb-1 text-[22px]">
           Topics
@@ -87,8 +87,8 @@ export function OnboardingForm({
                       <>
                         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
                           <div className="min-w-0 flex-1 basis-64">
-                            <p className="font-heading text-[18px] font-bold">{t.name}</p>
-                            {t.goal && <p className="mt-1">{t.goal}</p>}
+                            <p className="text-[20px] font-semibold">{t.name}</p>
+                            {t.goal && <p className="mt-1 text-text-muted">{t.goal}</p>}
                             {t.pickable && <p className="mt-1 text-[15px] text-text-muted">{t.lessonCount} lessons</p>}
                           </div>
                           {t.pickable ? (
@@ -153,7 +153,7 @@ export function OnboardingForm({
         </Field>
       </section>
 
-      <div className="space-y-4 border-t border-hairline pt-6">
+      <div className="space-y-4 border-t border-hairline pt-8">
         <ErrorList problems={problems} />
         <Button disabled={pending}>{pending ? "Getting your first lesson…" : "Start learning"}</Button>
       </div>
