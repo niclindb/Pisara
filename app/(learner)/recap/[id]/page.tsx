@@ -28,7 +28,7 @@ export default async function RecapPage({ params }: { params: Promise<{ id: stri
   }
   return (
     <div className="mx-auto max-w-[44rem]">
-      <PageTitle eyebrow="This week">Weekly recap</PageTitle>
+      <PageTitle>Weekly recap</PageTitle>
       <RecapQuiz questions={recap.questions} grade={submitRecapAction.bind(null, recap.recapId)} />
     </div>
   );

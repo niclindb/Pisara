@@ -37,6 +37,17 @@ export function weekday(date: LocalDate): number {
 }
 
 /** "Monday, November 10" for a page. Add the year only when it isn't `thisYear`. */
+/** "Dec 7", or "Dec 7, 2025" outside `thisYear`: for lists where the weekday is noise. */
+export function formatShortDate(date: LocalDate, thisYear?: number): string {
+  const d = new Date(toUtcMidnight(date));
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    month: "short",
+    day: "numeric",
+    year: thisYear === d.getUTCFullYear() ? undefined : "numeric",
+  }).format(d);
+}
+
 export function formatDate(date: LocalDate, thisYear?: number): string {
   const d = new Date(toUtcMidnight(date));
   return new Intl.DateTimeFormat("en-US", {

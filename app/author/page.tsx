@@ -149,7 +149,7 @@ export default async function AuthorHome() {
 
   return (
     <>
-      <PageTitle eyebrow="Author">Categories and topics</PageTitle>
+      <PageTitle>Categories and topics</PageTitle>
       <div className="space-y-6">
         {tree.categories.length === 0 && (
           <Card>

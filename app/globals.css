@@ -1,5 +1,6 @@
-/* Pisara design scheme (docs/design-scheme.md). The color values must match
-   lib/a11y/color-pairs.ts; app/globals.test.ts checks that they do. */
+/* Pisara's line-diagram look: white ground, graphite ink, one warm accent.
+   The color values must match lib/a11y/color-pairs.ts; app/globals.test.ts
+   checks that they do. */
 @import "tailwindcss";
 
 @theme inline {
@@ -24,61 +25,61 @@
   --color-hero-bg: var(--hero-bg);
   --color-hero-text: var(--hero-text);
   --color-hero-muted: var(--hero-muted);
-  --font-heading: var(--font-libre-baskerville), Georgia, serif;
-  --font-sans: var(--font-karla), system-ui, sans-serif;
-  --radius-control: 8px;
-  --radius-card-sm: 12px;
-  --radius-card: 16px;
+  --font-heading: var(--font-source-sans), system-ui, sans-serif;
+  --font-sans: var(--font-source-sans), system-ui, sans-serif;
+  --radius-control: 6px;
+  --radius-card-sm: 8px;
+  --radius-card: 10px;
 }
 
 :root {
-  --page: #E5E9EC;
-  --surface: #F9FAFB;
-  --text: #07182D;
-  --text-muted: #5C6774;
-  --border: #6E7A86;
-  --hairline: #B8C0C7;
-  --primary: #0B2545;
+  --page: #FFFFFF;
+  --surface: #F6F6F4;
+  --text: #16191C;
+  --text-muted: #5E6369;
+  --border: #777C82;
+  --hairline: #E3E4E6;
+  --primary: #16191C;
   --primary-text: #FFFFFF;
-  --accent: #6B1040;
-  --accent-fill: #6B1040;
-  --accent-fill-text: #FFFFFF;
-  --bright: #00C2FF;
-  --bright-text: #07182D;
-  --focus-ring: #0B2545;
-  --success: #0B6B4F;
-  --success-bg: #E1F2EA;
-  --danger: #B3123F;
-  --danger-bg: #FBE6EC;
-  --hero-bg: #0B2545;
-  --hero-text: #FFFFFF;
-  --hero-muted: #D0D7DC;
+  --accent: #B8490C;
+  --accent-fill: #FCEBDD;
+  --accent-fill-text: #16191C;
+  --bright: #B8490C;
+  --bright-text: #FFFFFF;
+  --focus-ring: #16191C;
+  --success: #1E6B47;
+  --success-bg: #EAF4EE;
+  --danger: #B42318;
+  --danger-bg: #FDEDEB;
+  --hero-bg: #FFFFFF;
+  --hero-text: #16191C;
+  --hero-muted: #5E6369;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #040F1C;
-    --surface: #061528;
-    --text: #F3F5F6;
-    --text-muted: #D0D7DC;
-    --border: #6B7C8F;
-    --hairline: #293646;
-    --primary: #00C2FF;
-    --primary-text: #040F1C;
-    --accent: #D7527F;
-    --accent-fill: #3F1B37;
-    --accent-fill-text: #F3F5F6;
-    --bright: #00C2FF;
-    --bright-text: #040F1C;
-    --focus-ring: #00C2FF;
-    --success: #7FE0B5;
-    --success-bg: #083336;
-    --danger: #FF8FAB;
-    --danger-bg: #3A1225;
-    --hero-bg: #061528;
-    --hero-text: #F3F5F6;
-    --hero-muted: #D0D7DC;
+    --page: #121416;
+    --surface: #1A1D20;
+    --text: #EDEEEF;
+    --text-muted: #A9AEB3;
+    --border: #7C8288;
+    --hairline: #2C3035;
+    --primary: #EDEEEF;
+    --primary-text: #121416;
+    --accent: #F08A4B;
+    --accent-fill: #3A2417;
+    --accent-fill-text: #EDEEEF;
+    --bright: #F08A4B;
+    --bright-text: #121416;
+    --focus-ring: #EDEEEF;
+    --success: #7CD3A6;
+    --success-bg: #12301F;
+    --danger: #FF8A80;
+    --danger-bg: #3A1714;
+    --hero-bg: #121416;
+    --hero-text: #EDEEEF;
+    --hero-muted: #A9AEB3;
     color-scheme: dark;
   }
 }
@@ -90,14 +91,20 @@ html {
 
 body {
   font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 17px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
 }
 
-h1, h2, h3 {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  text-wrap: balance;
+/* In the base layer, so utilities like font-light or font-sans win. */
+@layer base {
+  h1, h2, h3 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  ::selection { background: var(--accent-fill); color: var(--accent-fill-text); }
 }
 
 :focus-visible {
@@ -112,7 +119,7 @@ h1, h2, h3 {
   max-width: 65ch;
 }
 .prose-lesson > * + * { margin-top: 1em; }
-.prose-lesson h1 { font-size: 32px; line-height: 1.2; }
+.prose-lesson h1 { font-size: 32px; line-height: 1.15; font-weight: 300; }
 .prose-lesson li + li { margin-top: 0.4em; }
 .prose-lesson h2 { font-size: 22px; margin-top: 1.6em; }
 .prose-lesson h3 { font-size: 18px; margin-top: 1.4em; }

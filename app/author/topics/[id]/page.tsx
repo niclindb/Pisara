@@ -76,7 +76,7 @@ export default async function TopicEditor({ params }: { params: Promise<{ id: st
           </>
         )}
       </p>
-      <PageTitle eyebrow={category?.name ?? "Sub-topic"}>{topic.name}</PageTitle>
+      <PageTitle note={category?.name ?? "Sub-topic"}>{topic.name}</PageTitle>
       <p className="-mt-4 mb-6 text-text-muted">
         {topic.pickable
           ? "Learners can see and pick this topic."

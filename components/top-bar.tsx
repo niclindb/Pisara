@@ -1,10 +1,11 @@
-import Link from "next/link";
 import type { CurrentUser } from "@/lib/server/auth";
+import { NavLinks } from "./nav-links";
 import { LinkButton, Wordmark } from "./ui";
 
 /** The learner's links, the same on every learner page and on Explore when signed in. */
 export function learnerLinks(user: CurrentUser) {
   const links = [
+    { href: "/home", label: "Today" },
     { href: "/topics", label: "My topics" },
     { href: "/explore", label: "Explore" },
     { href: "/progress", label: "Progress" },
@@ -22,7 +23,7 @@ export function learnerLinks(user: CurrentUser) {
 export function TopBar({ user, links }: { user: CurrentUser | null; links: { href: string; label: string }[] }) {
   const signOut = user ? (
     <form action="/auth/sign-out" method="post">
-      <button className="py-2 text-text-muted hover:underline hover:text-accent">Sign out</button>
+      <button className="min-h-11 text-text-muted underline-offset-4 hover:text-text hover:underline">Sign out</button>
     </form>
   ) : (
     <LinkButton href="/sign-in" variant="secondary">
@@ -30,32 +31,20 @@ export function TopBar({ user, links }: { user: CurrentUser | null; links: { hre
     </LinkButton>
   );
   return (
-    <header className="relative border-b border-hairline bg-surface">
+    <header className="relative border-b border-hairline bg-page">
       <div className="mx-auto flex max-w-5xl items-center gap-x-6 px-4 py-3 sm:px-6">
         <Wordmark href={user ? "/home" : "/"} />
         <nav aria-label="Main" className="hidden flex-1 flex-wrap items-center gap-x-5 gap-y-1 md:flex">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className="py-2 font-medium hover:underline hover:text-accent">
-              {l.label}
-            </Link>
-          ))}
+          <NavLinks links={links} />
         </nav>
         <div className="hidden md:block">{signOut}</div>
         <details className="group ml-auto md:hidden">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-control border border-border px-4 font-medium [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-full border border-text px-5 font-semibold [&::-webkit-details-marker]:hidden">
             Menu
           </summary>
-          <div className="absolute inset-x-0 z-20 mt-3 border-b border-hairline bg-surface px-4 pb-4 shadow-[0_8px_24px_-12px_rgb(11_37_69/0.25)]">
+          <div className="absolute inset-x-0 z-20 mt-3 border-b border-hairline bg-page px-4 pb-4 shadow-[0_12px_24px_-16px_rgb(22_25_28/0.35)]">
             <nav aria-label="Main">
-              <ul>
-                {links.map((l) => (
-                  <li key={l.href}>
-                    <Link href={l.href} className="block border-b border-hairline py-3 font-medium">
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <NavLinks links={links} stacked />
             </nav>
             <div className="pt-2">{signOut}</div>
           </div>

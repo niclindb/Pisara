@@ -11,20 +11,25 @@ export function LessonArticle({
   readingMinutes,
   level,
   body,
+  stop,
 }: {
   title: string;
   topicName: string;
   readingMinutes: number;
   level: number;
   body: string;
+  /** Where the lesson sits on its topic's line, when known. */
+  stop?: { number: number; total: number };
 }) {
   return (
     <article>
-      <header className="mb-8">
-        <p className="mb-2 text-[13px] font-bold uppercase tracking-[0.08em] text-accent">{topicName}</p>
-        <h1 id="lesson-title" tabIndex={-1} className="text-[32px] leading-tight sm:text-[42px]">{title}</h1>
-        <p className="mt-3 text-[15px] text-text-muted">
-          {readingMinutes} min · {levelName(level)}
+      <header className="mb-10 border-b border-hairline pb-8">
+        <h1 id="lesson-title" tabIndex={-1} className="text-[36px] font-light leading-[1.06] tracking-[-0.02em] sm:text-[46px]">
+          {title}
+        </h1>
+        <p className="mt-3 text-text-muted">
+          <span className="font-semibold text-text">{topicName}</span>
+          {stop ? ` · Stop ${stop.number} of ${stop.total}` : ""} · {levelName(level)} · {readingMinutes} minute read
         </p>
       </header>
       <Markdown>{body}</Markdown>
@@ -39,13 +44,13 @@ export function PracticeProblems({ problems }: { problems: { id: string; prompt:
       <h2 id="practice-heading" className="mb-4 text-[22px]">
         Practice
       </h2>
-      <ol className="space-y-4">
+      <ol className="space-y-6">
         {problems.map((p, i) => (
-          <li key={p.id} className="rounded-card-sm border border-hairline bg-surface p-5">
-            <p className="mb-2 text-[13px] font-bold uppercase tracking-[0.08em] text-accent">Problem {i + 1}</p>
+          <li key={p.id} className="border-t border-hairline pt-5">
+            <h3 className="mb-2 text-[17px]">Problem {i + 1}</h3>
             <Markdown>{p.prompt}</Markdown>
             <details className="mt-3">
-              <summary className="cursor-pointer py-2 font-medium text-primary underline underline-offset-4">Show solution</summary>
+              <summary className="cursor-pointer py-2 font-semibold underline underline-offset-4 hover:text-accent">Show solution</summary>
               <div className="mt-2 border-t border-hairline pt-3">
                 <Markdown>{p.solution}</Markdown>
               </div>
