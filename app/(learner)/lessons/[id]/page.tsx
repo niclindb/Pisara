@@ -44,7 +44,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
         grade={submitQuizAction.bind(null, lesson.id)}
         next={
           <LinkButton href="/home" variant="secondary">
-            Back to Home
+            Back to Today
           </LinkButton>
         }
       />
