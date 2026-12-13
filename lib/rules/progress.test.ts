@@ -92,7 +92,7 @@ describe("suggestTopic", () => {
 
   it("skips topics that are on, read before, not pickable, or build on an unfinished topic", () => {
     const topics = [
-      t("on", { interest: 2 }),
+      t("on", { interest: 1 }),
       t("tried", { progress: { read: 1, finished: false } }),
       t("heading", { pickable: false }),
       t("early", { prerequisiteNote: "This builds on Stars, which you haven't finished." }),

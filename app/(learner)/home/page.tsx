@@ -202,7 +202,7 @@ function Greeting({ home, year }: { home: HomeView; year: number }) {
       <>
         Turn one on in{" "}
         <Link href="/explore" className="font-medium text-text underline underline-offset-4 hover:text-accent">
-          Explore
+          Topics
         </Link>{" "}
         and your lessons start again.
       </>
@@ -231,11 +231,11 @@ function Greeting({ home, year }: { home: HomeView; year: number }) {
     headline = `You've read every lesson${name}.`;
     line = (
       <>
-        New lessons are on the way. Meanwhile,{" "}
+        New lessons are on the way. Meanwhile, there are{" "}
         <Link href="/explore" className="font-medium text-text underline underline-offset-4 hover:text-accent">
-          Explore
+          more topics
         </Link>{" "}
-        has more topics to try.
+        to try.
       </>
     );
   } else {

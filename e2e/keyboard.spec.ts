@@ -41,8 +41,9 @@ test("onboarding works from the keyboard", async ({ page, context }) => {
   await tabTo(page, /Turn on Stars/);
   await page.keyboard.press("Enter");
   await expect(page.locator(":focus")).toHaveAttribute("value", "3");
+  // Regularly (3) is picked; the next choice is Often (5).
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator(":focus")).toHaveAttribute("value", "4");
+  await expect(page.locator(":focus")).toHaveAttribute("value", "5");
   await tabTo(page, /Start learning/);
   await page.keyboard.press("Enter");
   await page.waitForURL("**/home");

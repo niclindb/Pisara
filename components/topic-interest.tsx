@@ -33,7 +33,7 @@ export function TopicInterest({
   return (
     <div>
       <InterestControl topicId={topicId} topicName={topicName} value={value} onChange={change} />
-      <p role="status" className={`mt-1 text-[15px] ${result && !result.ok ? "text-danger" : "text-text-muted"}`}>
+      <p role="status" className={`mt-1 text-[15px] empty:mt-0 ${result && !result.ok ? "text-danger" : "text-text-muted"}`}>
         {result ? (result.ok ? (result.message ?? "") : result.problems.join(" ")) : ""}
       </p>
     </div>

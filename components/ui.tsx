@@ -10,7 +10,7 @@ const base =
 const variants = {
   primary: "bg-bright text-bright-text hover:bg-text hover:text-page",
   secondary: "border border-text bg-page text-text hover:bg-text hover:text-page",
-  quiet: "px-1 text-primary underline underline-offset-4 hover:no-underline hover:text-accent",
+  quiet: "px-0! text-primary underline underline-offset-4 hover:no-underline hover:text-accent",
   danger: "border border-danger bg-surface text-danger hover:bg-danger-bg",
   bright: "bg-bright text-bright-text hover:opacity-90",
 } as const;

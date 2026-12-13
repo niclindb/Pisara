@@ -101,7 +101,7 @@ describe.skipIf(!url)("learners can't see each other's data", () => {
   });
 
   it("A's own actions leave B's data exactly as it was", async () => {
-    await setTopicInterest(sql, A, STARS, 2);
+    await setTopicInterest(sql, A, STARS, 1);
     expect(await getExtraLesson(sql, A, now, { topicId: STARS })).toMatchObject({ ok: true });
     expect(await deleteAccount(sql, A)).toBe(true);
     expect(await bSnapshot()).toEqual(before);

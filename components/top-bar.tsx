@@ -2,12 +2,11 @@ import type { CurrentUser } from "@/lib/server/auth";
 import { NavLinks } from "./nav-links";
 import { LinkButton, Wordmark } from "./ui";
 
-/** The learner's links, the same on every learner page and on Explore when signed in. */
+/** The learner's links, the same on every learner page and on Topics when signed in. */
 export function learnerLinks(user: CurrentUser) {
   const links = [
     { href: "/home", label: "Today" },
-    { href: "/topics", label: "My topics" },
-    { href: "/explore", label: "Explore" },
+    { href: "/explore", label: "Topics" },
     { href: "/progress", label: "Progress" },
     { href: "/history", label: "History" },
     { href: "/settings", label: "Settings" },

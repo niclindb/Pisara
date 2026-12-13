@@ -74,10 +74,10 @@ describe.skipIf(!url)("topic choices on Postgres", () => {
 
   it("turns topics on and off, with the prerequisite note only when it matters", async () => {
     expect(await setTopicInterest(sql, U, HOLES, 3)).toEqual({ note: "This builds on Stars, which you haven't finished." });
-    expect(await setTopicInterest(sql, U, HOLES, 4)).toEqual({ note: null }); // already on
+    expect(await setTopicInterest(sql, U, HOLES, 5)).toEqual({ note: null }); // already on
     expect(await setTopicInterest(sql, U, HOLES, 0)).toEqual({ note: null });
-    await rejects(setTopicInterest(sql, U, ROME, 2), "That topic isn't available yet.");
-    await rejects(setTopicInterest(sql, U, STARS, 9), "Interest goes from Off to 5.");
+    await rejects(setTopicInterest(sql, U, ROME, 1), "That topic isn't available yet.");
+    await rejects(setTopicInterest(sql, U, STARS, 9), "Pick Off, Now and then, Regularly or Often.");
 
     for (const n of [1, 2, 3]) {
       await sql`insert into public.deliveries (user_id, lesson_id, kind, local_date, read_at)

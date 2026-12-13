@@ -1,7 +1,7 @@
 // Choosing topics: the Explore and onboarding lists (A2–A4, A3a, A9), finishing
 // onboarding (A2, A5, A10), and turning a topic on, off, up or down later (A4).
 
-import { onboardingProblems, cleanDisplayName, isValidInterest, type OnboardingInput } from "../rules/onboarding";
+import { onboardingProblems, cleanDisplayName, isValidInterest, type OnboardingInput, INTEREST_PROBLEM } from "../rules/onboarding";
 import { prerequisiteNote, showManyTopicsNote, topicProgress, type TopicProgress } from "../rules/progress";
 import { AuthorError } from "../rules/authoring";
 import type postgres from "postgres";
@@ -143,11 +143,11 @@ async function upsertInterest(tx: Tx, userId: string, topicId: string, interest:
 
 /**
  * Sets one topic's interest from a topic page or settings: 0 turns it off,
- * 1–5 sets how often it comes up. Turning a topic off keeps its progress.
+ * 1, 3 or 5 sets how often it comes up (INTEREST_LEVELS). Turning a topic off keeps its progress.
  * Returns the prerequisite note to show when this turned on a sub-topic early.
  */
 export async function setTopicInterest(sql: Sql, userId: string, topicId: string, interest: number): Promise<{ note: string | null }> {
-  if (!isValidInterest(interest)) throw new ChoiceError("Interest goes from Off to 5.");
+  if (!isValidInterest(interest)) throw new ChoiceError(INTEREST_PROBLEM);
   return sql.begin(async (tx) => {
     if (interest > 0 && !(await pickableIds(tx)).has(topicId)) throw new ChoiceError("That topic isn't available yet.");
     const [before] = await tx`select interest from public.user_topics where user_id = ${userId} and topic_id = ${topicId}`;

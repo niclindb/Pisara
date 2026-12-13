@@ -67,8 +67,8 @@ export function OnboardingForm({
           Topics
         </h2>
         <p className="mb-5 max-w-2xl text-text-muted">
-          Your daily lesson comes from the topics you turn on. Set a topic higher, up to 5, to get its lessons more often than your
-          other topics. You can change this any time.
+          Your daily lesson comes from the topics you turn on. Set one to Often and its lessons come up more than the others. You
+          can change this any time.
         </p>
         <div className="space-y-10">
           {choices.categories.map((c) => {
