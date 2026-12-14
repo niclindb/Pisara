@@ -8,6 +8,7 @@ import { LessonQuiz } from "@/components/lesson-quiz";
 import { LinkButton } from "@/components/ui";
 import { PathLine } from "@/components/path-line";
 import { loadTopicPath } from "@/lib/jobs/path";
+import { formatShortDate } from "@/lib/rules/dates";
 import { submitQuizAction } from "../../actions";
 
 export const metadata: Metadata = { title: "Lesson" };
@@ -18,11 +19,21 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const user = await requireLearner();
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const lesson = await openLessonPage(db(), user.id, id, new Date());
+  const now = new Date();
+  const lesson = await openLessonPage(db(), user.id, id, now);
   if (!lesson) notFound();
   if (lesson.preview) redirect(`/explore/${lesson.topic.id}/preview`);
   const path = await loadTopicPath(db(), user.id, lesson.topic.id);
   const stop = path?.stops.find((s) => s.lessonId === lesson.id);
+  const year = now.getUTCFullYear();
+  // Opening marks a lesson read at `now`, so an earlier read time means it was read on an earlier visit.
+  const readBefore = !!stop?.readAt && stop.readAt.getTime() !== now.getTime();
+  // A lesson still waiting in this topic is where the learner really is; widen the window to take it in.
+  const at = path && stop ? path.stops.indexOf(stop) : -1;
+  const waitingAt = path ? path.stops.findIndex((s) => s.state === "waiting" && s.lessonId !== lesson.id) : -1;
+  const before = waitingAt >= 0 && waitingAt < at ? at - waitingAt : 1;
+  const after = waitingAt > at ? waitingAt - at : 1;
+  const last = !!path && !!stop && stop.number === path.stops.length;
   return (
     <LessonPageFrame>
       {lesson.unpublished && (
@@ -50,21 +61,25 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
       />
       {path && stop && path.stops.length > 1 && (
         <section aria-labelledby="line-heading" className="mt-14 border-t border-hairline pt-8">
-          <h2 id="line-heading" className="mb-5 text-[20px]">
-            {stop.number < path.stops.length ? "Next on the line" : "The end of the line"}
+          <h2 id="line-heading" className="mb-5 text-[22px]">
+            {readBefore || waitingAt >= 0 ? "Where you are" : last ? "The end of the line" : "Next on the line"}
           </h2>
           <PathLine
             path={path}
             focusId={lesson.id}
-            before={1}
-            after={1}
-            goal={stop.number === path.stops.length}
-            year={new Date().getUTCFullYear()}
+            quietFocus={readBefore}
+            focusCurrent={readBefore ? "page" : "step"}
+            before={before}
+            after={after}
+            goal={last}
+            year={year}
             label={`${path.topicName}, stop ${stop.number} of ${path.stops.length}`}
             focus={
               <p className="pt-[9px] leading-snug">
                 <span className="font-semibold">{lesson.title}</span>
-                <span className="block text-[14px] text-text-muted">This lesson</span>
+                <span className="block text-[15px] text-text-muted">
+                  {readBefore && stop.readOn ? `This lesson · Read ${formatShortDate(stop.readOn, year)}` : "This lesson"}
+                </span>
               </p>
             }
           />
