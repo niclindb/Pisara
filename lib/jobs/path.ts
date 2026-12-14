@@ -22,6 +22,8 @@ export interface PathStop {
   level: number;
   state: StopState;
   readOn: LocalDate | null;
+  /** The moment it was read, to tell a lesson read on this visit from one read before. */
+  readAt?: Date | null;
 }
 
 export interface TopicPath {
@@ -53,6 +55,7 @@ export async function loadTopicPath(sql: Sql, userId: string | null, topicId: st
       level: r.level,
       state: r.read_at ? "read" : r.delivered ? "waiting" : "ahead",
       readOn: r.read_at && profile ? localDate(r.read_at, profile.time_zone) : null,
+      readAt: r.read_at ?? null,
     })),
   };
 }
