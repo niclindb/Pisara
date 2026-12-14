@@ -1,5 +1,6 @@
-// The learner emails (design 8). Deliberately plain until the design scheme
-// is picked; the wording and links are what matter here.
+// The learner emails (design 8), in the line-diagram look: Source Sans 3 where
+// the reader has it, ink text, one accent pill for the action. Inline styles
+// only, and nothing an email client strips (no web fonts, images or SVG).
 
 import type { EmailMessage } from "../jobs/types";
 import { lessonLinkUrl } from "./lesson-link";
@@ -15,6 +16,12 @@ export interface EmailContext {
   now: Date;
 }
 
+const FONT = `'Source Sans 3','Source Sans Pro',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif`;
+const INK = "#16191C";
+const MUTED = "#5E6369";
+const HAIRLINE = "#E3E4E6";
+const ACCENT = "#B8490C";
+
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
@@ -27,10 +34,12 @@ function wrap(ctx: EmailContext, subject: string, bodyHtml: string, bodyText: st
   const unsub = unsubscribeUrl(ctx.baseUrl, ctx.userId, ctx.unsubscribeSecret);
   const settings = new URL(`/email/${emailSettingsToken(ctx.userId, ctx.unsubscribeSecret)}`, ctx.baseUrl).toString();
   const privacy = new URL("/privacy", ctx.baseUrl).toString();
-  const html = `<!doctype html><html><body style="font-family:Georgia,serif;font-size:16px;line-height:1.6;color:#161D2B;max-width:560px;margin:0 auto;padding:24px">
+  const link = `color:${MUTED};text-decoration:underline`;
+  const html = `<!doctype html><html><body style="margin:0;background:#FFFFFF"><div style="font-family:${FONT};font-size:17px;line-height:1.6;color:${INK};max-width:560px;margin:0 auto;padding:32px 24px">
+<p style="margin:0 0 28px;font-size:18px;font-weight:600;letter-spacing:-0.01em">Pisara</p>
 ${bodyHtml}
-<p style="margin-top:40px;font-size:13px;color:#596377">You get this because you signed up for Pisara. <a href="${escapeHtml(settings)}" style="color:#596377">Email settings</a> · <a href="${escapeHtml(unsub)}" style="color:#596377">Stop these emails</a> · <a href="${escapeHtml(privacy)}" style="color:#596377">Privacy</a></p>
-</body></html>`;
+<p style="margin:44px 0 0;padding-top:16px;border-top:1px solid ${HAIRLINE};font-size:14px;line-height:1.5;color:${MUTED}">You get this because you signed up for Pisara. <a href="${escapeHtml(settings)}" style="${link}">Email settings</a> · <a href="${escapeHtml(unsub)}" style="${link}">Stop these emails</a> · <a href="${escapeHtml(privacy)}" style="${link}">Privacy</a></p>
+</div></body></html>`;
   const text = `${bodyText}\n\n--\nEmail settings: ${settings}\nStop these emails: ${unsub}\nPrivacy: ${privacy}\n`;
   return {
     to: ctx.to,
@@ -45,7 +54,7 @@ ${bodyHtml}
 }
 
 function button(href: string, label: string): string {
-  return `<p><a href="${escapeHtml(href)}" style="display:inline-block;background:#2D47C8;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-family:system-ui,sans-serif">${escapeHtml(label)}</a></p>`;
+  return `<p style="margin:24px 0"><a href="${escapeHtml(href)}" style="display:inline-block;background:${ACCENT};color:#FFFFFF;padding:12px 24px;border-radius:999px;font-weight:600;text-decoration:none;font-family:${FONT}">${escapeHtml(label)}</a></p>`;
 }
 
 export function dailyLessonEmail(
@@ -58,8 +67,10 @@ export function dailyLessonEmail(
   const minutes = `${lesson.readingMinutes} min`;
   const recapLine = "Your weekly recap is waiting on Home too: 5 quick questions on what you learned this week.";
   const html = `<p>${escapeHtml(greeting(ctx.displayName))} Today's lesson is in ${escapeHtml(lesson.topicName)}:</p>
-<h1 style="font-size:24px;line-height:1.25;margin:16px 0 4px">${escapeHtml(lesson.title)}</h1>
-<p style="margin-top:0;color:#596377">${escapeHtml(lesson.topicName)} · ${minutes}</p>
+<div style="margin:20px 0 0;padding:2px 0 2px 18px;border-left:3px solid ${INK}">
+<h1 style="font-size:26px;line-height:1.25;font-weight:600;margin:0 0 4px">${escapeHtml(lesson.title)}</h1>
+<p style="margin:0;color:${MUTED}">${escapeHtml(lesson.topicName)} · ${minutes}</p>
+</div>
 ${button(url, "Begin lesson")}
 ${hasRecap ? `<p>${recapLine}</p>` : ""}`;
   const text = `${greeting(ctx.displayName)} Today's lesson is in ${lesson.topicName}:\n\n${lesson.title}\n${lesson.topicName} · ${minutes}\n\nBegin lesson: ${url}${hasRecap ? `\n\n${recapLine}` : ""}`;
@@ -83,7 +94,7 @@ export function stillHereEmail(ctx: EmailContext, waiting: number): EmailMessage
   const settings = new URL(`/email/${emailSettingsToken(ctx.userId, ctx.unsubscribeSecret)}`, ctx.baseUrl).toString();
   const line = `Your ${waiting} lessons are still here whenever you want them. This is the last reminder we'll send about them.`;
   const offer = "If now isn't a good time, you can pause lessons or turn off emails.";
-  const html = `<p>${escapeHtml(greeting(ctx.displayName))}</p><p>${escapeHtml(line)}</p>${button(home, "Go to Home")}<p>${escapeHtml(offer)} <a href="${escapeHtml(settings)}">Email settings</a></p>`;
+  const html = `<p>${escapeHtml(greeting(ctx.displayName))}</p><p>${escapeHtml(line)}</p>${button(home, "Go to Home")}<p>${escapeHtml(offer)} <a href="${escapeHtml(settings)}" style="color:${INK};text-decoration:underline">Email settings</a></p>`;
   const text = `${greeting(ctx.displayName)}\n\n${line}\n\nHome: ${home}\n\n${offer} ${settings}`;
   return wrap(ctx, "Your lessons are still here", html, text);
 }
@@ -100,8 +111,8 @@ export function jobFailedEmail(
     ? `The daily lesson run at ${run.startedAt} stopped before delivering anything.`
     : `The daily lesson run at ${run.startedAt} failed for ${run.failed} of ${run.learners} learners (${run.delivered} delivered).`;
   const error = run.firstError ? `First error: ${run.firstError}` : "";
-  const html = `<!doctype html><html><body style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.6;max-width:560px;margin:0 auto;padding:24px">
-<h1 style="font-size:20px">Pisara's daily run had a problem</h1><p>${escapeHtml(line)}</p>${error ? `<pre style="white-space:pre-wrap;font-size:14px">${escapeHtml(error)}</pre>` : ""}
+  const html = `<!doctype html><html><body style="font-family:${FONT};font-size:16px;line-height:1.6;color:${INK};max-width:560px;margin:0 auto;padding:24px">
+<h1 style="font-size:20px;font-weight:600">Pisara's daily run had a problem</h1><p>${escapeHtml(line)}</p>${error ? `<pre style="white-space:pre-wrap;font-size:14px">${escapeHtml(error)}</pre>` : ""}
 <p>Recent runs are on the <a href="${escapeHtml(url)}">author page</a>; the full log is in Vercel.</p></body></html>`;
   const text = `${line}\n\n${error}\n\nRecent runs: ${url}\nThe full log is in Vercel.\n`;
   return { to, subject: crashed ? "Pisara: the daily run stopped" : `Pisara: daily run failed for ${run.failed} learners`, html, text, headers: {} };

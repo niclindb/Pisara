@@ -139,7 +139,7 @@ body {
 
 /* Radio buttons (quiz answers, the editor's "right answer" pick). The browser's
    own radios ignore the theme, so draw them: a ring in the input border color,
-   filled with a dot in the primary color (navy in light mode, cyan in dark)
+   filled with a dot in the primary color (ink)
    when picked. A row can set --radio-color to match a graded answer (green for
    right, crimson for a miss). Focus uses the global :focus-visible ring. */
 @layer components {

@@ -107,13 +107,3 @@ export function Wordmark({ href = "/" }: { href?: string }) {
     </Link>
   );
 }
-
-export function StatusBadge({ status }: { status: "draft" | "published" | "unpublished" }) {
-  const styles = {
-    draft: "border border-border text-text-muted",
-    published: "bg-success-bg text-success",
-    unpublished: "bg-danger-bg text-danger",
-  };
-  const label = { draft: "Draft", published: "Published", unpublished: "Unpublished" };
-  return <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-medium ${styles[status]}`}>{label[status]}</span>;
-}
