@@ -10,8 +10,19 @@ import { PathLine } from "@/components/path-line";
 import { loadTopicPath } from "@/lib/jobs/path";
 import { formatShortDate } from "@/lib/rules/dates";
 import { submitQuizAction } from "../../actions";
+import { currentUser } from "@/lib/server/auth";
 
-export const metadata: Metadata = { title: "Lesson" };
+// The tab shows the lesson's title. Read-only: openLessonPage would mark it read.
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const user = await currentUser();
+  if (!user || !/^[0-9a-f-]{36}$/i.test(id)) return { title: "Lesson" };
+  const [l] = await db()`
+    select l.title from public.lessons l
+    join public.deliveries d on d.lesson_id = l.id and d.user_id = ${user.id}
+    where l.id = ${id}`;
+  return { title: (l?.title as string | undefined) ?? "Lesson" };
+}
 
 // The lesson page (B4, B5, C1–C6, D3, D8). Opening it marks the lesson read.
 // Only lessons delivered to this learner open; there's no reading ahead.
