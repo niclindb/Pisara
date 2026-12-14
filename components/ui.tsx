@@ -98,7 +98,7 @@ export function Wordmark({ href = "/" }: { href?: string }) {
       <span className="sr-only">Pisara home</span>
       <span
         aria-hidden
-        className="block h-[27px] w-[101px] bg-text [mask:url(/brand/pisara-logo-horizontal-navy.svg)_center/contain_no-repeat]"
+        className="block h-[27px] w-[101px] bg-text [mask:url(/brand/pisara-logo-horizontal-ink.svg)_center/contain_no-repeat]"
       />
     </Link>
   );

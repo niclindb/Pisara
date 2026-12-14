@@ -1,6 +1,6 @@
 # Pisara design scheme
 
-_Version 2, December 13, 2026: "the line diagram". This replaces version 1 (Fjord navy, Mist, cherry and cyan, with Libre Baskerville and Karla). Only the name and the river-stone logo carry over._
+_Version 2, December 13, 2026: "the line diagram". This replaces version 1 (Fjord navy, Mist, cherry and cyan, with Libre Baskerville and Karla). Only the name and the river-stone logo carry over, and the logo is now ink._
 
 Each topic is a line of stops, and the learner moves one stop a day. The page is white with ink text, and has one warm accent for the stop you're on and the one thing to do next. Everything else is held back so that the line and the lesson stand out.
 
@@ -94,15 +94,27 @@ There are three named levels plus Off. They're shown as radio pills in `componen
 
 ## 6. Logo
 
-The river stone with a drop worn through it stays, from the saying "drop by drop wears away the stone". In the app, the wordmark is drawn as a CSS mask of `public/brand/pisara-logo-horizontal-navy.svg` filled with `text`, so it's ink in light mode and near-white in dark mode (`Wordmark` in `components/ui.tsx`). Browser and app icons are unchanged: `app/icon.svg`, `app/favicon.ico`, `app/apple-icon.png` and `public/brand/`.
+The river stone with a drop worn through it stays, from the saying "drop by drop wears away the stone". Since December 13, 2026 it is drawn in ink, not navy.
 
-The rules haven't changed:
+| Part | Light mode | Dark mode | App icon |
+|---|---|---|---|
+| Stone and wordmark | `#16191C` | `#EDEEEF` | `#EDEEEF` on `#16191C` |
+| Light and worn rim | `#4A5056` | `#A9AEB3` | `#A9AEB3` |
+
+The stone is at least 16:1 against the page and surface in both modes, and the shade is at least 7.5:1. Logos are exempt from WCAG contrast rules, so these colors aren't in `lib/a11y/color-pairs.ts`.
+
+Files live in `public/brand/`:
+- Horizontal, stacked and icon-only versions, each in `-light` and `-dark`.
+- `-ink` and `-white` one-color versions.
+- The app icon, as SVG and as 512px and 1024px PNGs.
+
+In the app, the wordmark is a CSS mask of `pisara-logo-horizontal-ink.svg` filled with `text` (`Wordmark` in `components/ui.tsx`). The browser icons are `app/icon.svg` (which switches for dark mode), `app/favicon.ico` (16, 32 and 48px, from `pisara-icon-light.svg`) and `app/apple-icon.png` (180px, from the app icon). If an SVG changes, re-render the PNGs and the favicon from it.
+
+The rules:
 - Keep clear space around the logo at least as wide as the drop.
 - Don't use the icon below 16px or the horizontal logo below 20px tall.
 - Don't recolor, stretch, rotate or add effects to the logo.
 - Don't use the accent in the logo.
-
-_The logo's navy predates this scheme. A refresh to ink is a separate, later decision._
 
 ## 7. Email
 
