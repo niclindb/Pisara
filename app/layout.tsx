@@ -1,16 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Karla, Libre_Baskerville } from "next/font/google";
+import { Source_Sans_3 } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 
-const heading = Libre_Baskerville({
+const sans = Source_Sans_3({
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: ["300", "400", "600", "700"],
   style: ["normal", "italic"],
-  variable: "--font-libre-baskerville",
+  variable: "--font-source-sans",
   display: "swap",
 });
-const body = Karla({ subsets: ["latin"], weight: ["400", "500", "700"], variable: "--font-karla", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Pisara", template: "%s · Pisara" },
@@ -19,14 +18,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#E5E9EC" },
-    { media: "(prefers-color-scheme: dark)", color: "#040F1C" },
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#121416" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${heading.variable} ${body.variable}`}>
+    <html lang="en" className={sans.variable}>
       <body className="flex min-h-dvh flex-col bg-page text-text antialiased">
         <a
           href="#main"

@@ -1,6 +1,6 @@
 "use client";
 
-import { NotQuiteMark, RightMark } from "@/components/answer-mark";
+import { NotQuiteMark, OPTION_ROW, optionClass, RightMark } from "@/components/answer-mark";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Button, ErrorList, LinkButton } from "@/components/ui";
 import type { SubmittedAnswer } from "@/lib/rules/quiz";
@@ -25,15 +25,20 @@ export function RecapQuiz({ questions, grade }: { questions: Question[]; grade: 
     const right = result.answers.filter((a) => a.correct).length;
     return (
       <section aria-labelledby="recap-results">
-        <h2 id="recap-results" ref={headingRef} tabIndex={-1} className="mb-4 text-[22px] outline-none">
+        <h2 id="recap-results" ref={headingRef} tabIndex={-1} className="text-[28px] font-light tracking-[-0.01em] outline-none">
           {right} of {result.answers.length} right
         </h2>
-        <ol className="mb-6 space-y-4">
+        <p className="mt-1 text-text-muted">
+          {right === result.answers.length
+            ? "This week's lessons stuck."
+            : `${result.answers.length - right === 1 ? "The one you missed comes" : "The ones you missed come"} back for review in a day or two.`}
+        </p>
+        <ol className="mt-6 mb-8 divide-y divide-hairline border-y border-hairline">
           {result.answers.map((a, i) => {
             const q = questions.find((x) => x.id === a.questionId)!;
             return (
-              <li key={a.questionId} className="rounded-card-sm border border-hairline bg-surface p-5">
-                <p className="mb-2 font-medium">
+              <li key={a.questionId} className="py-5">
+                <p className="mb-2 font-semibold">
                   {i + 1}. {q.prompt}
                 </p>
                 <p className="flex flex-wrap items-center gap-x-2">
@@ -48,9 +53,8 @@ export function RecapQuiz({ questions, grade }: { questions: Question[]; grade: 
             );
           })}
         </ol>
-        {right < result.answers.length && <p className="mb-4 text-text-muted">The ones you missed come back for review later.</p>}
         <LinkButton href="/home" variant="secondary">
-          Back to Home
+          Back to Today
         </LinkButton>
       </section>
     );
@@ -72,17 +76,31 @@ export function RecapQuiz({ questions, grade }: { questions: Question[]; grade: 
   };
   return (
     <section aria-labelledby="recap-q">
-      <p className="mb-2 text-[15px] text-text-muted">
-        Question {step + 1} of {questions.length}
-      </p>
-      <fieldset className="rounded-card-sm border border-hairline bg-surface p-5">
+      <div className="mb-6 flex items-center gap-3">
+        <ol aria-hidden className="flex items-center">
+          {questions.map((x, i) => (
+            <li key={x.id} className="flex items-center">
+              {i > 0 && <span className={`h-[3px] w-6 ${i <= step ? "bg-text" : "bg-hairline"}`} />}
+              <span
+                className={`block rounded-full ${
+                  i === step ? "size-4 border-[3px] border-bright bg-page" : i < step ? "size-[11px] bg-text" : "size-[11px] border-[3px] border-border bg-page"
+                }`}
+              />
+            </li>
+          ))}
+        </ol>
+        <p className="text-[15px] text-text-muted">
+          Question {step + 1} of {questions.length}
+        </p>
+      </div>
+      <fieldset>
         <legend className="sr-only">Question {step + 1}</legend>
-        <h2 id="recap-q" ref={headingRef} tabIndex={-1} className="mb-3 font-sans text-[18px] font-medium outline-none">
+        <h2 id="recap-q" ref={headingRef} tabIndex={-1} className="text-[22px] font-semibold leading-snug outline-none">
           {q.prompt}
         </h2>
-        <div className="space-y-2">
+        <div className="mt-5 space-y-2">
           {q.options.map((o, j) => (
-            <label key={j} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-border px-3 py-2">
+            <label key={j} className={`${OPTION_ROW} ${optionClass(false, false)}`}>
               <input
                 type="radio"
                 name={q.id}
@@ -97,7 +115,7 @@ export function RecapQuiz({ questions, grade }: { questions: Question[]; grade: 
       </fieldset>
       <div className="mt-5 space-y-4">
         <ErrorList problems={problems} />
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           {step > 0 && (
             <Button variant="secondary" disabled={pending} onClick={() => setStep(step - 1)}>
               Back

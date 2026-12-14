@@ -31,7 +31,7 @@ describe("onboardingProblems", () => {
       ),
     ).toEqual([
       "A topic is listed twice.",
-      "Interest goes from Off to 5.",
+      "Pick Off, Now and then, Regularly or Often.",
       "That topic isn't available yet.",
       "Pick your time zone.",
       "Pick a day for your weekly recap.",

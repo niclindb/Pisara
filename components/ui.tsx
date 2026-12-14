@@ -3,12 +3,14 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
+// Buttons are pills. The accent (primary) is for the one main action on a
+// screen; everything else is ink.
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 const variants = {
-  primary: "bg-primary text-primary-text hover:opacity-90",
-  secondary: "border border-border bg-surface text-text hover:bg-page",
-  quiet: "px-1 text-primary underline underline-offset-4 hover:no-underline hover:text-accent",
+  primary: "bg-bright text-bright-text hover:bg-text hover:text-page",
+  secondary: "border border-text bg-page text-text hover:bg-text hover:text-page",
+  quiet: "px-0! text-primary underline underline-offset-4 hover:no-underline hover:text-accent",
   danger: "border border-danger bg-surface text-danger hover:bg-danger-bg",
   bright: "bg-bright text-bright-text hover:opacity-90",
 } as const;
@@ -22,21 +24,18 @@ export function LinkButton({ variant = "primary", className = "", ...props }: Co
   return <Link {...props} className={`${base} ${variants[variant]} ${className}`} />;
 }
 
-export function Card({ className = "", ...props }: ComponentProps<"section">) {
-  return <section {...props} className={`rounded-card border border-hairline bg-surface p-5 sm:p-6 ${className}`} />;
-}
-
-export function PageTitle({ children, eyebrow }: { children: ReactNode; eyebrow?: ReactNode }) {
+/** The page's h1, light and large. `note` is a quiet line under it (never a label above it). */
+export function PageTitle({ children, note }: { children: ReactNode; note?: ReactNode }) {
   return (
-    <header className="mb-6">
-      {eyebrow && <p className="mb-1 text-[13px] font-bold uppercase tracking-[0.08em] text-accent">{eyebrow}</p>}
-      <h1 className="text-[28px] leading-tight sm:text-[32px]">{children}</h1>
+    <header className="mb-8">
+      <h1 className="text-[34px] font-light leading-[1.08] tracking-[-0.02em] sm:text-[42px]">{children}</h1>
+      {note && <p className="mt-2 text-text-muted">{note}</p>}
     </header>
   );
 }
 
 const inputClass =
-  "mt-1 block w-full rounded-control border border-border bg-surface px-3 py-2.5 text-text placeholder:text-text-muted";
+  "mt-1.5 block min-h-12 w-full rounded-[10px] border border-border bg-page px-4 py-2.5 text-text placeholder:text-text-muted transition-colors hover:border-text focus:border-text aria-[invalid=true]:border-danger";
 
 export function Field({
   label,
@@ -53,7 +52,7 @@ export function Field({
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return (
     <label className="block">
-      <span className="font-medium">{label}</span>
+      <span className="font-semibold">{label}</span>
       {hint && (
         <span id={`${id}-hint`} className="block text-[15px] text-text-muted">
           {hint}
@@ -90,32 +89,17 @@ export function ErrorList({ problems }: { problems: string[] }) {
 }
 
 /**
- * The logo, linking home. `onDark` is for the navy hero band, which stays navy
- * in both modes; elsewhere it follows the device's light or dark mode.
+ * The logo, linking home. The river-stone logo is drawn as a mask filled with
+ * the ink color, so it follows light and dark mode with one file.
  */
-export function Wordmark({ href = "/", onDark = false }: { href?: string; onDark?: boolean }) {
-  const img = (theme: "light" | "dark", className = "") => (
-    <img src={`/brand/pisara-logo-horizontal-${theme}.svg`} alt="" width={108} height={29} className={`h-[29px] w-auto ${className}`} />
-  );
+export function Wordmark({ href = "/" }: { href?: string }) {
   return (
     <Link href={href} className="inline-flex items-center py-1">
       <span className="sr-only">Pisara home</span>
-      {onDark ? img("dark") : (
-        <>
-          {img("light", "dark:hidden")}
-          {img("dark", "hidden dark:block")}
-        </>
-      )}
+      <span
+        aria-hidden
+        className="block h-[27px] w-[101px] bg-text [mask:url(/brand/pisara-logo-horizontal-navy.svg)_center/contain_no-repeat]"
+      />
     </Link>
   );
-}
-
-export function StatusBadge({ status }: { status: "draft" | "published" | "unpublished" }) {
-  const styles = {
-    draft: "border border-border text-text-muted",
-    published: "bg-success-bg text-success",
-    unpublished: "bg-danger-bg text-danger",
-  };
-  const label = { draft: "Draft", published: "Published", unpublished: "Unpublished" };
-  return <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-medium ${styles[status]}`}>{label[status]}</span>;
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Button, Card, Wordmark } from "@/components/ui";
+import { Button, Wordmark } from "@/components/ui";
 import { readLessonLinkToken } from "@/lib/email/lesson-link";
 import { currentUser } from "@/lib/server/auth";
 import { env } from "@/lib/server/env";
@@ -25,13 +25,13 @@ export default async function LessonLinkPage({ params }: { params: Promise<{ tok
       <div className="mb-8 text-center">
         <Wordmark />
       </div>
-      <Card>
-        <h1 className="mb-3 text-[28px]">Opening your lesson</h1>
+      <section>
+        <h1 className="mb-3 text-[34px] font-light leading-[1.08] tracking-[-0.02em]">Opening your lesson</h1>
         <p className="mb-5">Signing you in. If nothing happens, press the button.</p>
         <AutoSubmitForm action={openLessonFromEmailAction.bind(null, token)}>
           <Button type="submit">Open lesson</Button>
         </AutoSubmitForm>
-      </Card>
+      </section>
     </main>
   );
 }

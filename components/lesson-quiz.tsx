@@ -3,7 +3,7 @@
 // The quiz after a lesson, graded on the server (C1–C3), with up to 2 review
 // questions from earlier lessons (C5). Results show on the same page.
 
-import { NotQuiteMark, optionClass, RightMark } from "./answer-mark";
+import { NotQuiteMark, OPTION_ROW, optionClass, RightMark } from "./answer-mark";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import type { QuizOutcome } from "@/app/(learner)/actions";
@@ -16,16 +16,19 @@ type Done = Extract<QuizOutcome, { ok: true }>;
 
 /**
  * `grade` is a server action: the learner's quiz (saved, with review) or the
- * free preview (nothing saved). `next` is what to offer once done or skipped.
+ * free preview (nothing saved, so `saves` is false). `next` is what to offer once done or skipped.
  */
 export function LessonQuiz({
   quiz: fromServer,
   grade,
   next,
+  saves = true,
 }: {
   quiz: QuizView | null;
   grade: (answers: { lesson: SubmittedAnswer[]; review: SubmittedAnswer[] }) => Promise<QuizOutcome>;
   next: ReactNode;
+  /** False for the free preview: nothing is kept, so don't promise review. */
+  saves?: boolean;
 }) {
   // Keep the questions as first shown: after grading, the page refreshes without the review questions.
   const [quiz] = useState(fromServer);
@@ -71,23 +74,24 @@ export function LessonQuiz({
     });
 
   return (
-    <section aria-labelledby="quiz-heading" className="mt-12">
-      <h2 id="quiz-heading" className="mb-4 text-[22px]">
+    <section aria-labelledby="quiz-heading" className="mt-14 border-t border-hairline pt-8">
+      <h2 id="quiz-heading" className="text-[22px]">
         Quick quiz
       </h2>
-      <div className="space-y-5">
+      <p className="mt-1 text-text-muted">
+        {questions.length} {questions.length === 1 ? "question" : "questions"} to see what stuck. You can skip it.
+      </p>
+      <div className="mt-6 divide-y divide-hairline">
         {questions.map((q, i) => {
           const g = graded.get(q.id);
           return (
-            <fieldset key={q.id} className="rounded-card-sm border border-hairline bg-surface p-5">
+            <fieldset key={q.id} className="py-6 first:pt-0">
               <legend className="sr-only">Question {i + 1}</legend>
-              {q.reviewTopic && (
-                <p className="mb-2 text-[13px] font-bold uppercase tracking-[0.08em] text-accent">Review · {q.reviewTopic}</p>
-              )}
-              <p className="mb-3 font-medium">
+              <p className="text-[18px] font-semibold leading-snug">
                 {i + 1}. {q.prompt}
               </p>
-              <div className="space-y-2">
+              {q.reviewTopic && <p className="mt-1 text-[15px] text-text-muted">A review question from {q.reviewTopic}</p>}
+              <div className="mt-4 space-y-2">
                 {q.options.map((o, j) => {
                   // Green only when they picked it; a miss never lights up the right answer.
                   const isRight = g && g.correct && j === g.correctIndex;
@@ -95,9 +99,7 @@ export function LessonQuiz({
                   return (
                     <label
                       key={j}
-                      className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-control border px-3 py-2 ${
-                        optionClass(Boolean(isRight), Boolean(isWrong))
-                      }`}
+                      className={`${OPTION_ROW} ${optionClass(Boolean(isRight), Boolean(isWrong))}`}
                     >
                       <input
                         type="radio"
@@ -140,23 +142,29 @@ export function LessonQuiz({
         </div>
       ) : (
         <div ref={resultsRef} tabIndex={-1} role="status" className="mt-6 space-y-5 outline-none">
-          <p className="text-[18px] font-medium">
+          <p className="text-[26px] font-light leading-tight tracking-[-0.01em]">
             {right} of {questions.length} right.
-            {right < questions.length && " The ones you missed come back for review later."}
+          </p>
+          <p className="-mt-3 text-text-muted">
+            {right === questions.length
+              ? "It all stuck."
+              : saves
+                ? `${questions.length - right === 1 ? "The one you missed comes" : "The ones you missed come"} back for review in a day or two.`
+                : "Once you've signed up, the questions you miss come back the next day for review."}
           </p>
           {result.suggestReread && (
             <p>
-              <a href="#lesson-title" className="font-medium text-primary underline underline-offset-4 hover:no-underline hover:text-accent">
+              <a href="#lesson-title" className="font-semibold underline underline-offset-4 hover:text-accent">
                 Read the lesson again
               </a>{" "}
               to go over it.
             </p>
           )}
           {result.milestoneText && (
-            <div className="rounded-card border border-hairline bg-accent-fill p-5 text-accent-fill-text">
-              <p className="text-[13px] font-bold uppercase tracking-[0.08em]">Milestone</p>
-              <p className="mt-1 font-heading text-[22px] font-bold">{result.milestoneText}</p>
-            </div>
+            <p className="rounded-[10px] bg-accent-fill px-5 py-4 text-[19px] leading-snug text-accent-fill-text">
+              <span className="font-semibold">A milestone: </span>
+              {result.milestoneText}
+            </p>
           )}
           {result.goDeeper.length > 0 && (
             <div>
@@ -164,7 +172,7 @@ export function LessonQuiz({
               <ul className="space-y-1">
                 {result.goDeeper.map((t) => (
                   <li key={t.id}>
-                    <Link href={`/explore/${t.id}`} className="font-medium text-primary underline underline-offset-4 hover:no-underline hover:text-accent">
+                    <Link href={`/explore/${t.id}`} className="font-semibold underline underline-offset-4 hover:text-accent">
                       {t.name}
                     </Link>
                   </li>

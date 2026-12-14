@@ -1,74 +1,122 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { extraLessonAction, setTopicInterestAction } from "@/app/(learner)/actions";
+import { ActionForm } from "@/components/action-form";
+import { TopicInterest } from "@/components/topic-interest";
 import { CategoryHeading, TopicTreeList } from "@/components/topic-tree";
 import { PageTitle } from "@/components/ui";
-import { loadTopicChoices, type TopicChoices } from "@/lib/jobs/topics";
+import { loadHome } from "@/lib/jobs/learner";
+import { loadTopicChoices, type TopicChoiceView } from "@/lib/jobs/topics";
+import { INBOX_LIMIT, MANY_TOPICS } from "@/lib/rules/constants";
 import { currentUser } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 
-export const metadata: Metadata = { title: "Explore" };
+export const metadata: Metadata = { title: "Topics" };
 
-// Explore (A2, A3, A3a): every topic learners can see, by category, with its
-// goal and lesson count. Open to visitors.
-export default async function ExplorePage() {
+// Topics (A2, A3, A3a, A4, B7, D2, D4): the one place to choose topics. Every
+// topic by category with its goal and length; a signed-in learner turns
+// topics on and sets how often they come up right in the list, and starts an
+// extra lesson from one that's on. Open to visitors. (This replaced separate
+// Explore and My topics pages; /topics redirects here.)
+export default async function TopicsPage() {
   const user = await currentUser();
-  const choices = await loadTopicChoices(db(), user?.id ?? null);
+  // Someone still in onboarding picks topics there, so they see the plain list here.
+  const learner = user && (user.onboarded || user.role === "author") ? user : null;
+  const [choices, home] = await Promise.all([
+    loadTopicChoices(db(), learner?.id ?? null),
+    learner ? loadHome(db(), learner.id, new Date()) : Promise.resolve(null),
+  ]);
+  const signedIn = Boolean(learner);
+  const roomForExtra = (home?.waiting.length ?? 0) < INBOX_LIMIT && (home?.extrasLeftToday ?? 0) > 0;
+  const on = choices.topics.filter((t) => t.interest > 0);
+
   return (
-    <>
-      <PageTitle>Explore topics</PageTitle>
+    <div className="mx-auto max-w-3xl">
+      <PageTitle>Topics</PageTitle>
+      <div className="-mt-4 mb-10 max-w-[62ch] space-y-2 text-text-muted">
+        {signedIn ? (
+          <>
+            <p>
+              {on.length > 0 ? (
+                <>
+                  Your lessons come from{" "}
+                  {on.map((t, i) => (
+                    <span key={t.id}>
+                      {i > 0 && (i === on.length - 1 ? " and " : ", ")}
+                      <a href={`#topic-${t.id}`} className="font-semibold text-text underline underline-offset-4 hover:text-accent">
+                        {t.name}
+                      </a>
+                    </span>
+                  ))}
+                  .
+                </>
+              ) : (
+                "Turn on a topic and your daily lessons come from it."
+              )}{" "}
+              Set one to Often and it comes up more than the others.
+            </p>
+            <p>Turning a topic off stops its lessons. Your progress is kept for when you turn it back on.</p>
+            {on.length > MANY_TOPICS && <p>You have {on.length} topics on, so each one will come up less often.</p>}
+          </>
+        ) : (
+          <p>Each topic is a path of short lessons toward one goal. Read any topic&rsquo;s first lesson free.</p>
+        )}
+      </div>
+
       {choices.topics.length === 0 ? (
         <p className="text-text-muted">The first topics are still being written. Check back soon.</p>
       ) : (
-        <TopicTree choices={choices} signedIn={Boolean(user)} />
+        <div className="space-y-12">
+          {choices.categories.map((c) => {
+            const topics = choices.topics.filter((t) => t.categoryId === c.id);
+            if (!topics.length) return null;
+            return (
+              <section key={c.id} aria-labelledby={`cat-${c.id}`}>
+                <CategoryHeading id={`cat-${c.id}`}>{c.name}</CategoryHeading>
+                <TopicTreeList
+                  topics={topics}
+                  renderTopic={(t) => <TopicRow topic={t} signedIn={signedIn} roomForExtra={roomForExtra} />}
+                />
+              </section>
+            );
+          })}
+        </div>
       )}
-    </>
-  );
-}
-
-function TopicTree({ choices, signedIn }: { choices: TopicChoices; signedIn: boolean }) {
-  return (
-    <div className="space-y-10">
-      {choices.categories.map((c) => {
-        const topics = choices.topics.filter((t) => t.categoryId === c.id);
-        if (!topics.length) return null;
-        return (
-          <section key={c.id} aria-labelledby={`cat-${c.id}`}>
-            <CategoryHeading id={`cat-${c.id}`}>{c.name}</CategoryHeading>
-            <TopicTreeList
-              topics={topics}
-              renderTopic={(t) => (
-                <>
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-                    <Link href={`/explore/${t.id}`} className="font-heading text-[18px] font-bold hover:underline hover:text-accent">
-                      {t.name}
-                    </Link>
-                    <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[15px]">
-                      {signedIn && t.pickable && <TopicStatus on={t.interest > 0} />}
-                      <span className="text-text-muted">{t.pickable ? `${t.lessonCount} lessons` : "Coming soon"}</span>
-                    </span>
-                  </div>
-                  {t.goal && <p className="mt-1">{t.goal}</p>}
-                </>
-              )}
-            />
-          </section>
-        );
-      })}
     </div>
   );
 }
 
-// Whether the topic is one the learner's daily lessons come from. A filled tag
-// with a check for yes, plain text for no, so the two never rely on color alone.
-function TopicStatus({ on }: { on: boolean }) {
-  return on ? (
-    <span className="inline-flex items-center gap-1.5 rounded-[4px] bg-success-bg px-2 py-0.5 font-bold text-success">
-      <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.25">
-        <path d="M3 8.5l3.2 3L13 4.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      In your lessons
-    </span>
-  ) : (
-    <span className="text-text-muted">Not in your lessons</span>
+function TopicRow({ topic: t, signedIn, roomForExtra }: { topic: TopicChoiceView; signedIn: boolean; roomForExtra: boolean }) {
+  const facts = !t.pickable
+    ? "Pick a part below"
+    : signedIn && t.progress && t.progress.read > 0
+      ? `${t.progress.read} of ${t.progress.total} read${t.progress.finished ? " · New lessons coming soon" : ""}`
+      : `${t.lessonCount} ${t.lessonCount === 1 ? "lesson" : "lessons"}`;
+  return (
+    <div id={`topic-${t.id}`} className="scroll-mt-24">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <Link href={`/explore/${t.id}`} className="text-[20px] font-semibold underline-offset-4 hover:text-accent hover:underline">
+          {t.name}
+        </Link>
+        <span className="text-[15px] text-text-muted">{facts}</span>
+      </div>
+      {t.goal && <p className="mt-1 max-w-[62ch] text-text-muted">{t.goal}</p>}
+      {signedIn && t.pickable && (
+        <div className="mt-3 flex flex-wrap items-start gap-x-4 gap-y-2">
+          <TopicInterest topicId={t.id} topicName={t.name} interest={t.interest} save={setTopicInterestAction} />
+          {t.interest > 0 && roomForExtra && !t.progress?.finished && (
+            <ActionForm
+              action={extraLessonAction}
+              submit="Start a lesson"
+              submitLabel={`Start a lesson in ${t.name}`}
+              pendingLabel="Opening…"
+              variant="quiet"
+            >
+              <input type="hidden" name="topicId" value={t.id} />
+            </ActionForm>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

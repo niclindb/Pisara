@@ -21,14 +21,14 @@ export default async function RecapPage({ params }: { params: Promise<{ id: stri
         <PageTitle>Weekly recap</PageTitle>
         <p className="mb-5">This recap is done. A new one comes next week.</p>
         <LinkButton href="/home" variant="secondary">
-          Back to Home
+          Back to Today
         </LinkButton>
       </div>
     );
   }
   return (
     <div className="mx-auto max-w-[44rem]">
-      <PageTitle eyebrow="This week">Weekly recap</PageTitle>
+      <PageTitle note="A few questions on this week's lessons, one at a time.">Weekly recap</PageTitle>
       <RecapQuiz questions={recap.questions} grade={submitRecapAction.bind(null, recap.recapId)} />
     </div>
   );

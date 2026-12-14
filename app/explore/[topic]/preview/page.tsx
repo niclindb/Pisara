@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { LessonArticle, LessonPageFrame, PracticeProblems } from "@/components/lesson-view";
 import { LessonQuiz } from "@/components/lesson-quiz";
-import { Card, LinkButton } from "@/components/ui";
+import { LinkButton } from "@/components/ui";
 import { openLessonPage, previewLessonId } from "@/lib/jobs/learner";
 import { currentUser } from "@/lib/server/auth";
+import { signUpFor } from "@/lib/server/paths";
 import { db } from "@/lib/server/db";
 import { gradePreviewQuizAction } from "../../actions";
 
@@ -29,20 +30,20 @@ export default async function PreviewPage({ params }: { params: Promise<{ topic:
       Back to {lesson.topic.name}
     </LinkButton>
   ) : (
-    <Card aria-labelledby="signup-heading">
+    <section aria-labelledby="signup-heading" className="border-t border-text pt-6">
       <h2 id="signup-heading" className="text-[22px]">
         Want one of these every day?
       </h2>
       <p className="mt-1 mb-4 text-text-muted">Pick your topics and get a short lesson each morning. It&rsquo;s free.</p>
-      <LinkButton href="/sign-in">Sign up</LinkButton>
-    </Card>
+      <LinkButton href={signUpFor(topic)}>Sign up</LinkButton>
+    </section>
   );
 
   return (
     <LessonPageFrame>
       <p className="mb-6 text-[15px] text-text-muted">
         Free lesson from{" "}
-        <Link href={`/explore/${topic}`} className="font-medium text-primary hover:underline hover:text-accent">
+        <Link href={`/explore/${topic}`} className="font-semibold text-text underline underline-offset-4 hover:no-underline hover:text-accent">
           {lesson.topic.name}
         </Link>
       </p>
@@ -54,7 +55,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ topic:
         body={lesson.body}
       />
       <PracticeProblems problems={lesson.problems} />
-      <LessonQuiz quiz={lesson.quiz} grade={gradePreviewQuizAction.bind(null, lesson.id)} next={next} />
+      <LessonQuiz quiz={lesson.quiz} grade={gradePreviewQuizAction.bind(null, lesson.id)} next={next} saves={false} />
     </LessonPageFrame>
   );
 }

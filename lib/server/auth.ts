@@ -3,7 +3,7 @@
 
 import { env } from "./env";
 import { db } from "./db";
-import { paths } from "./paths";
+import { paths, topicFromNext } from "./paths";
 import { supabaseServer } from "./supabase";
 
 export interface CurrentUser {
@@ -72,7 +72,12 @@ async function loadUser(id: string): Promise<CurrentUser | null> {
 /** Where to go right after signing in: onboarding until a topic is on (authors skip it), then Home (or `next`). */
 export function afterSignIn(user: CurrentUser | null, next: string | null): string {
   if (!user) return paths.signInExpired;
-  if (!user.onboarded) return user.role === "author" ? (next ?? paths.author) : paths.onboarding;
+  if (!user.onboarded) {
+    if (user.role === "author") return next ?? paths.author;
+    // Came from a topic's "Sign up": start onboarding with that topic turned on.
+    const topic = topicFromNext(next);
+    return topic ? `${paths.onboarding}?topic=${topic}` : paths.onboarding;
+  }
   return next ?? paths.home;
 }
 

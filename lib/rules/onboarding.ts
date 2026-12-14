@@ -2,7 +2,7 @@
 
 export interface TopicChoice {
   topicId: string;
-  /** 0 = Off, 1–5 = how often it comes up. Turning a topic on starts it at 3. */
+  /** 0 = Off, or one of INTEREST_LEVELS. Turning a topic on starts it at Regularly (3). */
   interest: number;
 }
 
@@ -14,7 +14,25 @@ export interface OnboardingInput {
   displayName?: string | null;
 }
 
+/**
+ * How often a topic comes up, as three named levels (decided Dec 13, 2026).
+ * The value is the topic's weight when the daily lesson is picked, so Often
+ * comes up five times as often as Now and then.
+ */
+export const INTEREST_LEVELS = [
+  { value: 1, label: "Now and then" },
+  { value: 3, label: "Regularly" },
+  { value: 5, label: "Often" },
+] as const;
+
 export const DEFAULT_INTEREST = 3;
+
+/** "Regularly" for 3. Off for 0. */
+export function interestLabel(interest: number): string {
+  return INTEREST_LEVELS.find((l) => l.value === interest)?.label ?? "Off";
+}
+
+export const INTEREST_PROBLEM = "Pick Off, Now and then, Regularly or Often.";
 export const DISPLAY_NAME_MAX = 50;
 
 export function isValidTimeZone(timeZone: string): boolean {
@@ -27,7 +45,7 @@ export function isValidTimeZone(timeZone: string): boolean {
 }
 
 export function isValidInterest(interest: number): boolean {
-  return Number.isInteger(interest) && interest >= 0 && interest <= 5;
+  return interest === 0 || INTEREST_LEVELS.some((l) => l.value === interest);
 }
 
 /** A display name, trimmed, or null when blank. Throws nothing; check with displayNameProblem. */
@@ -46,7 +64,7 @@ export function onboardingProblems(input: OnboardingInput, pickable: ReadonlySet
   const out: string[] = [];
   const ids = input.topics.map((t) => t.topicId);
   if (new Set(ids).size !== ids.length) out.push("A topic is listed twice.");
-  if (input.topics.some((t) => !isValidInterest(t.interest))) out.push("Interest goes from Off to 5.");
+  if (input.topics.some((t) => !isValidInterest(t.interest))) out.push(INTEREST_PROBLEM);
   if (input.topics.some((t) => t.interest > 0 && !pickable.has(t.topicId))) out.push("That topic isn't available yet.");
   if (!input.topics.some((t) => t.interest > 0)) out.push("Turn on at least one topic.");
   if (!isValidTimeZone(input.timeZone)) out.push("Pick your time zone.");

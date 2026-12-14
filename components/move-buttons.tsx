@@ -26,9 +26,9 @@ export function MoveButtons({
     });
   };
   const btn =
-    "inline-flex h-11 w-11 items-center justify-center rounded-control border border-border bg-surface text-text disabled:opacity-40";
+    "inline-flex size-11 items-center justify-center rounded-full border border-border bg-page text-text transition-colors hover:border-text hover:bg-text hover:text-page disabled:pointer-events-none disabled:opacity-40";
   return (
-    <span className="inline-flex gap-1">
+    <span className="inline-flex shrink-0 gap-1">
       <button type="button" className={btn} onClick={() => move(-1)} disabled={pending || index === 0} aria-label={`Move ${label} up`}>
         <span aria-hidden>↑</span>
       </button>

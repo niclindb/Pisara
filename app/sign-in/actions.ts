@@ -4,7 +4,11 @@ import { cookies } from "next/headers";
 import { requestSignInLink } from "@/lib/server/auth";
 import { NEXT_COOKIE, safeNext } from "@/lib/server/paths";
 
-export type SignInState = { status: "idle" } | { status: "sent"; email: string } | { status: "error"; message: string };
+/** `email` on idle and error is what to put back in the field, so a typo never means typing it all again. */
+export type SignInState =
+  | { status: "idle"; email?: string }
+  | { status: "sent"; email: string }
+  | { status: "error"; message: string; email: string };
 
 const messages = {
   invalid_email: "Enter an email address like name@example.com.",
@@ -20,5 +24,7 @@ export async function sendSignInLink(_prev: SignInState, form: FormData): Promis
     // Remembered for as long as the link works (15 minutes), read by /auth/confirm.
     (await cookies()).set(NEXT_COOKIE, next, { httpOnly: true, sameSite: "lax", secure: true, path: "/", maxAge: 15 * 60 });
   }
-  return result.ok ? { status: "sent", email: email.trim() } : { status: "error", message: messages[result.reason] };
+  return result.ok
+    ? { status: "sent", email: email.trim() }
+    : { status: "error", message: messages[result.reason], email: email.trim() };
 }

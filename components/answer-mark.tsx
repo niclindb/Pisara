@@ -38,11 +38,14 @@ export function NotQuiteMark({ className = "ml-auto" }: { className?: string }) 
   );
 }
 
+/** The base of an answer row: a rounded row, 44px or taller, the whole row clickable. */
+export const OPTION_ROW = "flex min-h-12 cursor-pointer items-center gap-3 rounded-[10px] border px-4 py-2.5 transition-colors";
+
 /** Option row styles: the learner's pick in green when right, crimson when not. The right answer is never lit up after a miss. */
 export function optionClass(right: boolean, wrong: boolean): string {
   return right
     ? "border-success bg-success-bg [--radio-color:var(--success)]"
     : wrong
       ? "border-danger bg-danger-bg [--radio-color:var(--danger)]"
-      : "border-border";
+      : "border-border hover:border-text has-[:checked]:border-text has-[:checked]:bg-surface";
 }

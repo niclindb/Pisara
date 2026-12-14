@@ -5,12 +5,15 @@ import { extraLessonAction, setTopicInterestAction } from "@/app/(learner)/actio
 import { ActionForm } from "@/components/action-form";
 import { Markdown } from "@/components/markdown";
 import { TopicInterest } from "@/components/topic-interest";
-import { Card, LinkButton } from "@/components/ui";
+import { PathLine } from "@/components/path-line";
+import { LinkButton } from "@/components/ui";
+import { loadTopicPath } from "@/lib/jobs/path";
 import { previewLessonId } from "@/lib/jobs/learner";
 import { loadTopicChoices } from "@/lib/jobs/topics";
 import { levelName } from "@/lib/rules/levels";
 import { currentUser } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
+import { signUpFor } from "@/lib/server/paths";
 
 const isId = (id: string) => /^[0-9a-f-]{36}$/i.test(id);
 
@@ -21,8 +24,10 @@ export async function generateMetadata({ params }: { params: Promise<{ topic: st
   return { title: choices.topics.find((t) => t.id === topic)?.name ?? "Topic" };
 }
 
-// A topic page (A3, A3a, A4, A9, D1, D2). There's no lesson list, so there's
-// no reading ahead: visitors get the free first lesson, learners get Start.
+// A topic page (A3, A3a, A4, A9, D1, D2): the goal, then the whole path as a
+// line of lesson titles in order. Titles ahead are shown but never open, so
+// there's still no reading ahead: visitors get the free first lesson,
+// learners get their settings and Start.
 export default async function TopicPage({ params }: { params: Promise<{ topic: string }> }) {
   const { topic: id } = await params;
   if (!isId(id)) notFound();
@@ -36,63 +41,97 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
   const preview = topic.pickable ? await previewLessonId(db(), id) : null;
   const signedIn = Boolean(user);
 
+  const path = topic.pickable ? await loadTopicPath(db(), user?.id ?? null, id) : null;
+  const next = path?.stops.find((s) => s.state === "waiting");
+  const levels = path ? [...new Set(path.stops.map((s) => s.level))].sort() : [];
+  const year = new Date().getUTCFullYear();
+
   return (
     <div className="mx-auto max-w-3xl">
-      <nav aria-label="Breadcrumb" className="mb-4 text-[15px] text-text-muted">
-        <Link href="/explore" className="hover:underline hover:text-accent">
-          Explore
+      <nav aria-label="Breadcrumb" className="mb-6 text-[15px] text-text-muted">
+        <Link href="/explore" className="underline-offset-4 hover:text-text hover:underline">
+          Topics
         </Link>
         {category && <> / {category.name}</>}
         {parent && (
           <>
             {" / "}
-            <Link href={`/explore/${parent.id}`} className="hover:underline hover:text-accent">
+            <Link href={`/explore/${parent.id}`} className="underline-offset-4 hover:text-text hover:underline">
               {parent.name}
             </Link>
           </>
         )}
       </nav>
-      <h1 className="text-[32px] leading-tight sm:text-[42px]">{topic.name}</h1>
-      {topic.goal && <p className="mt-3 text-[18px]">{topic.goal}</p>}
-      <p className="mt-2 text-[15px] text-text-muted">{topic.pickable ? `${topic.lessonCount} lessons` : "Coming soon"}</p>
+      <h1 className="text-[38px] font-light leading-[1.05] tracking-[-0.02em] sm:text-[52px]">{topic.name}</h1>
+      {topic.goal && <p className="mt-4 max-w-[52ch] text-[19px] leading-snug">{topic.goal}</p>}
+      <p className="mt-3 text-text-muted">
+        {topic.pickable
+          ? [
+              `${topic.lessonCount} ${topic.lessonCount === 1 ? "lesson" : "lessons"}`,
+              levels.length > 1 ? `${levelName(levels[0]!)} to ${levelName(levels.at(-1)!)}` : levels.length ? levelName(levels[0]!) : null,
+              signedIn && topic.progress && topic.progress.read > 0 ? `${topic.progress.read} read` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")
+          : "Coming soon"}
+      </p>
 
       {topic.pickable && signedIn && topic.progress && (
-        <Card className="mt-8 space-y-5" aria-label="Your progress and settings">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="font-medium">
-                {topic.progress.read} of {topic.progress.total} lessons read
-                {topic.progress.level > 0 && ` · ${levelName(topic.progress.level)}`}
-              </p>
-              {topic.progress.finished && <p className="text-text-muted">New lessons coming soon.</p>}
-            </div>
-            {!topic.progress.finished && (
-              <ActionForm action={extraLessonAction} submit="Start a lesson" pendingLabel="Opening…">
-                <input type="hidden" name="topicId" value={topic.id} />
-              </ActionForm>
-            )}
-          </div>
-          <div>
-            <p className="mb-2 font-medium">How often it comes up</p>
-            <TopicInterest topicId={topic.id} topicName={topic.name} interest={topic.interest} save={setTopicInterestAction} />
-            {topic.interest === 0 && topic.prerequisiteNote && <p className="text-[15px] text-text-muted">{topic.prerequisiteNote}</p>}
-          </div>
-        </Card>
+        <section aria-label="Your settings for this topic" className="mt-8 flex flex-wrap items-start gap-x-4 gap-y-3">
+          <TopicInterest topicId={topic.id} topicName={topic.name} interest={topic.interest} save={setTopicInterestAction} />
+          {topic.interest > 0 && !topic.progress.finished && (
+            <ActionForm action={extraLessonAction} submit="Start a lesson" pendingLabel="Opening…" variant="quiet">
+              <input type="hidden" name="topicId" value={topic.id} />
+            </ActionForm>
+          )}
+          {topic.interest === 0 && topic.prerequisiteNote && <p className="w-full text-[15px] text-text-muted">{topic.prerequisiteNote}</p>}
+          {topic.progress.finished && <p className="w-full text-[15px] text-text-muted">You&rsquo;ve read every lesson. New ones are coming soon.</p>}
+        </section>
       )}
 
       {topic.pickable && !signedIn && (
-        <Card className="mt-8 flex flex-wrap items-center gap-3" aria-label="Try it">
-          {preview && (
-            <LinkButton href={`/explore/${topic.id}/preview`}>Read the first lesson free</LinkButton>
-          )}
-          <LinkButton href="/sign-in" variant="secondary">
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          {preview && <LinkButton href={`/explore/${topic.id}/preview`}>Read the first lesson free</LinkButton>}
+          <LinkButton href={signUpFor(topic.id)} variant="secondary">
             Sign up
           </LinkButton>
-        </Card>
+        </div>
+      )}
+
+      {path && path.stops.length > 0 && (
+        <section aria-labelledby="path-heading" className="mt-14">
+          <h2 id="path-heading" className="mb-2 text-[22px]">
+            The path
+          </h2>
+          <p className="mb-6 max-w-[62ch] text-text-muted">
+            {signedIn
+              ? "One lesson arrives at a time, in this order. Lessons ahead open once they reach you."
+              : "Lessons arrive one a day, in this order, once you sign up."}
+          </p>
+          <PathLine
+            path={path}
+            focusId={next?.lessonId}
+            before={999}
+            after={999}
+            links={signedIn}
+            year={year}
+            label={`${topic.name}: every lesson in order`}
+            focus={
+              next && (
+                <p className="pt-[9px] leading-snug">
+                  <Link href={`/lessons/${next.lessonId}`} className="font-semibold underline-offset-4 hover:text-accent hover:underline">
+                    {next.title}
+                  </Link>
+                  <span className="block text-[14px] text-text-muted">Ready to read</span>
+                </p>
+              )
+            }
+          />
+        </section>
       )}
 
       {topic.description && (
-        <section aria-labelledby="about-heading" className="mt-10">
+        <section aria-labelledby="about-heading" className="mt-14 border-t border-hairline pt-8">
           <h2 id="about-heading" className="mb-3 text-[22px]">
             About this topic
           </h2>
@@ -101,17 +140,17 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
       )}
 
       {children.length > 0 && (
-        <section aria-labelledby="sub-heading" className="mt-10">
+        <section aria-labelledby="sub-heading" className="mt-14">
           <h2 id="sub-heading" className="mb-3 text-[22px]">
             Go deeper
           </h2>
-          <ul className="divide-y divide-hairline rounded-card border border-hairline bg-surface">
+          <ul className="divide-y divide-hairline border-y border-hairline">
             {children.map((c) => (
-              <li key={c.id} className="px-5 py-4">
-                <Link href={`/explore/${c.id}`} className="font-heading text-[18px] font-bold hover:underline hover:text-accent">
+              <li key={c.id} className="py-4">
+                <Link href={`/explore/${c.id}`} className="text-[19px] font-semibold underline-offset-4 hover:text-accent hover:underline">
                   {c.name}
                 </Link>
-                {c.goal && <p className="mt-1">{c.goal}</p>}
+                {c.goal && <p className="mt-1 text-text-muted">{c.goal}</p>}
               </li>
             ))}
           </ul>

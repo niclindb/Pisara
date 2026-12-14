@@ -1,13 +1,12 @@
 "use client";
 
-// Turning a topic on or off and setting how often it comes up (A4). Every topic
-// starts Off; one tap turns it on at 3.
+// Turning a topic on or off and setting how often it comes up (A4): Now and
+// then, Regularly or Often. Every topic starts Off; one tap turns it on at
+// Regularly, and Off sits in the same row once it's on.
 
 import { useEffect, useRef } from "react";
-import { DEFAULT_INTEREST } from "@/lib/rules/onboarding";
+import { DEFAULT_INTEREST, INTEREST_LEVELS } from "@/lib/rules/onboarding";
 import { Button } from "./ui";
-
-const LEVELS = [1, 2, 3, 4, 5] as const;
 
 export function InterestControl({
   topicId,
@@ -51,41 +50,25 @@ export function InterestControl({
       </Button>
     );
   }
+  const options = [{ value: 0, label: "Off" }, ...INTEREST_LEVELS];
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <fieldset ref={groupRef} disabled={disabled} className="flex items-center gap-2">
-        <legend className="sr-only">{`How often ${topicName} comes up, from 1 (less) to 5 (more)`}</legend>
-        <span aria-hidden className="text-[13px] text-text-muted">
-          Less
-        </span>
-        <div className="flex">
-          {LEVELS.map((n) => (
-            <label key={n} className="relative">
-              <input
-                type="radio"
-                name={`interest-${topicId}`}
-                value={n}
-                checked={value === n}
-                onChange={() => set(n)}
-                className="peer absolute inset-0 cursor-pointer opacity-0"
-              />
-              <span
-                className={`flex h-11 w-10 items-center justify-center border border-border font-medium peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring ${
-                  n === 1 ? "rounded-l-control" : "-ml-px"
-                } ${n === 5 ? "rounded-r-control" : ""} ${value === n ? "relative z-10 border-primary bg-primary text-primary-text" : "bg-surface"}`}
-              >
-                {n}
-              </span>
-            </label>
-          ))}
-        </div>
-        <span aria-hidden className="text-[13px] text-text-muted">
-          More
-        </span>
-      </fieldset>
-      <Button type="button" variant="quiet" disabled={disabled} aria-label={`Turn off ${topicName}`} onClick={() => set(0)}>
-        Turn off
-      </Button>
-    </div>
+    <fieldset ref={groupRef} disabled={disabled} className="flex flex-wrap gap-1">
+      <legend className="sr-only">{`How often ${topicName} comes up`}</legend>
+      {options.map((l) => (
+        <label key={l.value} className="relative">
+          <input
+            type="radio"
+            name={`interest-${topicId}`}
+            value={l.value}
+            checked={value === l.value}
+            onChange={() => set(l.value)}
+            className="peer absolute inset-0 cursor-pointer opacity-0"
+          />
+          <span className="flex min-h-11 items-center rounded-full border border-border px-3 text-[15px] font-semibold text-text-muted transition-colors peer-hover:border-text peer-hover:text-text peer-checked:border-text peer-checked:bg-text peer-checked:text-page peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring">
+            {l.label}
+          </span>
+        </label>
+      ))}
+    </fieldset>
   );
 }

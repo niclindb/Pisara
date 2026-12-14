@@ -45,6 +45,8 @@ export interface HomeView {
   extrasLeftToday: number;
   /** The newest milestone (D3), with the topic's name for topic milestones, and the learner's local date it came. */
   latestMilestone: { kind: string; topicName: string | null; on: LocalDate } | null;
+  /** They haven't opened a lesson yet: right after onboarding, so no "Welcome back". */
+  firstVisit: boolean;
 }
 
 export async function loadHome(sql: Sql, userId: string, now: Date): Promise<HomeView | null> {
@@ -76,6 +78,8 @@ export async function loadHome(sql: Sql, userId: string, now: Date): Promise<Hom
     where m.user_id = ${userId}
     order by m.achieved_at desc
     limit 1`;
+  const [read] = await sql`
+    select exists (select 1 from public.deliveries where user_id = ${userId} and read_at is not null) as any`;
   const paused = p.paused_until && p.paused_until >= today ? (p.paused_until as LocalDate) : null;
 
   const state: HomeState = unread.length
@@ -104,6 +108,7 @@ export async function loadHome(sql: Sql, userId: string, now: Date): Promise<Hom
     latestMilestone: milestone
       ? { kind: milestone.kind, topicName: milestone.topic_name, on: localDate(milestone.achieved_at, p.time_zone) }
       : null,
+    firstVisit: !read!.any,
   };
 }
 
