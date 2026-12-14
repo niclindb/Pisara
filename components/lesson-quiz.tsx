@@ -10,34 +10,44 @@ import type { QuizOutcome } from "@/app/(learner)/actions";
 import type { QuizQuestionView, QuizView } from "@/lib/jobs/quiz";
 import type { GradedAnswer, SubmittedAnswer } from "@/lib/rules/quiz";
 import { QuizHint } from "./quiz-hint";
+import { plural } from "@/lib/rules/words";
 import { Button, ErrorList } from "./ui";
 
 type Done = Extract<QuizOutcome, { ok: true }>;
 
 /**
  * `grade` is a server action: the learner's quiz (saved, with review) or the
- * free preview (nothing saved, so `saves` is false). `next` is what to offer once done or skipped.
+ * free preview (nothing saved, so `saves` is false). `next` is what to offer
+ * once done or skipped, or with `nextAlways`, right after the quiz from the start.
  */
 export function LessonQuiz({
   quiz: fromServer,
   grade,
   next,
   saves = true,
+  nextAlways = false,
 }: {
   quiz: QuizView | null;
   grade: (answers: { lesson: SubmittedAnswer[]; review: SubmittedAnswer[] }) => Promise<QuizOutcome>;
   next: ReactNode;
   /** False for the free preview: nothing is kept, so don't promise review. */
   saves?: boolean;
+  /** Show `next` below the quiz before it's done too (the preview's sign-up offer). */
+  nextAlways?: boolean;
 }) {
   // Keep the questions as first shown: after grading, the page refreshes without the review questions.
   const [quiz] = useState(fromServer);
   const [chosen, setChosen] = useState<Record<string, number>>({});
   const [result, setResult] = useState<Done | null>(null);
   const [skipped, setSkipped] = useState(false);
+  // "Check answers" was pressed with questions still open: say which.
+  const [tried, setTried] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
   const [pending, start] = useTransition();
   const resultsRef = useRef<HTMLDivElement>(null);
+  const questionsRef = useRef<HTMLDivElement>(null);
+  const reopenRef = useRef(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   // Move focus to the results once they're on screen. The transition can commit
   // well after the grade comes back (the page refreshes too), so wait for it.
@@ -45,11 +55,34 @@ export function LessonQuiz({
     if (result) resultsRef.current?.focus();
   }, [result]);
 
+  // Reopening a skipped quiz puts focus on its heading.
+  useEffect(() => {
+    if (!skipped && reopenRef.current) {
+      reopenRef.current = false;
+      headingRef.current?.focus();
+    }
+  }, [skipped]);
+
   // Once graded, the page refreshes with the quiz marked done; keep showing the results.
   if (!quiz || (!result && (quiz.completed || skipped))) {
     return (
       <section aria-label="What's next" className="mt-12 border-t border-hairline pt-6">
-        {quiz?.completed && <p className="mb-4 text-text-muted">You've done this lesson's quiz.</p>}
+        {quiz?.completed && <p className="mb-4 text-text-muted">You&rsquo;ve done this lesson&rsquo;s quiz.</p>}
+        {quiz && skipped && !quiz.completed && (
+          <p className="mb-4 text-text-muted">
+            Skipped the quiz.{" "}
+            <button
+              type="button"
+              onClick={() => {
+                reopenRef.current = true;
+                setSkipped(false);
+              }}
+              className="inline-flex min-h-11 items-center text-text underline underline-offset-4 hover:text-accent hover:no-underline"
+            >
+              Take the quiz
+            </button>
+          </p>
+        )}
         {next}
       </section>
     );
@@ -61,7 +94,14 @@ export function LessonQuiz({
   const allAnswered = unanswered.length === 0;
   const right = [...graded.values()].filter((a) => a.correct).length;
 
-  const submit = () =>
+  const submit = () => {
+    if (!allAnswered) {
+      // Say which questions are open and take them to the first one.
+      setTried(true);
+      const first = questions[unanswered[0]! - 1]!;
+      questionsRef.current?.querySelector<HTMLInputElement>(`input[name="${CSS.escape(first.id)}"]`)?.focus();
+      return;
+    }
     start(async () => {
       const pick = (qs: QuizQuestionView[]) => qs.map((q) => ({ questionId: q.id, chosenIndex: chosen[q.id]! }));
       const outcome = await grade({ lesson: pick(quiz.lessonQuestions), review: pick(quiz.reviewQuestions) });
@@ -72,22 +112,24 @@ export function LessonQuiz({
       setProblems([]);
       setResult(outcome);
     });
+  };
 
   return (
     <section aria-labelledby="quiz-heading" className="mt-14 border-t border-hairline pt-8">
-      <h2 id="quiz-heading" className="text-[22px]">
+      <h2 id="quiz-heading" ref={headingRef} tabIndex={-1} className="text-[22px] outline-none">
         Quick quiz
       </h2>
       <p className="mt-1 text-text-muted">
-        {questions.length} {questions.length === 1 ? "question" : "questions"} to see what stuck. You can skip it.
+        {plural(questions.length, "question")} to see what stuck. You can skip it.
       </p>
-      <div className="mt-6 divide-y divide-hairline">
+      <div ref={questionsRef} className="mt-6 divide-y divide-hairline">
         {questions.map((q, i) => {
           const g = graded.get(q.id);
           return (
             <fieldset key={q.id} className="py-6 first:pt-0">
-              <legend className="sr-only">Question {i + 1}</legend>
-              <p className="text-[18px] font-semibold leading-snug">
+              <legend className="sr-only">{`Question ${i + 1}: ${q.prompt}`}</legend>
+              {/* The legend carries the prompt for screen readers, so this is for the eye only. */}
+              <p aria-hidden className="text-[18px] font-semibold leading-snug">
                 {i + 1}. {q.prompt}
               </p>
               {q.reviewTopic && <p className="mt-1 text-[15px] text-text-muted">A review question from {q.reviewTopic}</p>}
@@ -131,14 +173,16 @@ export function LessonQuiz({
         <div className="mt-5 space-y-4">
           <ErrorList problems={problems} />
           <div className="flex flex-wrap items-center gap-3">
-            <Button disabled={!allAnswered || pending} onClick={submit} aria-describedby={allAnswered ? undefined : "quiz-hint"}>
+            {/* With the sign-up offer below, that's the screen's one accent button. */}
+            <Button variant={nextAlways ? "secondary" : "primary"} disabled={pending} onClick={submit} aria-describedby={tried && !allAnswered ? "quiz-hint" : undefined}>
               {pending ? "Checking…" : "Check answers"}
             </Button>
             <Button variant="quiet" disabled={pending} onClick={() => setSkipped(true)}>
               Skip quiz
             </Button>
           </div>
-          {!allAnswered && <QuizHint id="quiz-hint" unanswered={unanswered} total={questions.length} />}
+          <div aria-live="polite">{tried && !allAnswered && <QuizHint id="quiz-hint" unanswered={unanswered} total={questions.length} />}</div>
+          {nextAlways && <div className="pt-8">{next}</div>}
         </div>
       ) : (
         <div ref={resultsRef} tabIndex={-1} role="status" className="mt-6 space-y-5 outline-none">

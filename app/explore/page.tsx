@@ -3,11 +3,13 @@ import Link from "next/link";
 import { extraLessonAction, setTopicInterestAction } from "@/app/(learner)/actions";
 import { ActionForm } from "@/components/action-form";
 import { TopicInterest } from "@/components/topic-interest";
-import { CategoryHeading, TopicTreeList } from "@/components/topic-tree";
+import { CategoryHeading, PARTS_NOTE, TopicTreeList } from "@/components/topic-tree";
 import { PageTitle } from "@/components/ui";
-import { loadHome } from "@/lib/jobs/learner";
+import { loadHome, type LessonCard } from "@/lib/jobs/learner";
 import { loadTopicChoices, type TopicChoiceView } from "@/lib/jobs/topics";
-import { INBOX_LIMIT, MANY_TOPICS } from "@/lib/rules/constants";
+import { MANY_TOPICS } from "@/lib/rules/constants";
+import { canStartExtra } from "@/lib/rules/extra";
+import { plural } from "@/lib/rules/words";
 import { currentUser } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 
@@ -27,7 +29,10 @@ export default async function TopicsPage() {
     learner ? loadHome(db(), learner.id, new Date()) : Promise.resolve(null),
   ]);
   const signedIn = Boolean(learner);
-  const roomForExtra = (home?.waiting.length ?? 0) < INBOX_LIMIT && (home?.extrasLeftToday ?? 0) > 0;
+  const roomForExtra = home ? canStartExtra(home.waiting.length, home.extrasLeftToday) : false;
+  // Each topic's waiting lesson, if it has one: offered instead of starting another.
+  const waiting = new Map<string, LessonCard>();
+  for (const l of home?.waiting ?? []) if (!waiting.has(l.topicId)) waiting.set(l.topicId, l);
   const on = choices.topics.filter((t) => t.interest > 0);
 
   return (
@@ -55,11 +60,21 @@ export default async function TopicsPage() {
               )}{" "}
               Set one to Often and it comes up more than the others.
             </p>
-            <p>Turning a topic off stops its lessons. Your progress is kept for when you turn it back on.</p>
+            <p>
+              Turning a topic off stops its lessons. Your progress is kept for when you turn it back on.{" "}
+              <Link href="/how-it-works" className="text-text underline underline-offset-4 hover:text-accent hover:no-underline">
+                How Pisara picks your lesson
+              </Link>
+            </p>
             {on.length > MANY_TOPICS && <p>You have {on.length} topics on, so each one will come up less often.</p>}
           </>
         ) : (
-          <p>Each topic is a path of short lessons toward one goal. Read any topic&rsquo;s first lesson free.</p>
+          <p>
+            Each topic is a path of short lessons toward one goal. Read any topic&rsquo;s first lesson free.{" "}
+            <Link href="/how-it-works" className="text-text underline underline-offset-4 hover:text-accent hover:no-underline">
+              How Pisara picks your lesson
+            </Link>
+          </p>
         )}
       </div>
 
@@ -75,7 +90,9 @@ export default async function TopicsPage() {
                 <CategoryHeading id={`cat-${c.id}`}>{c.name}</CategoryHeading>
                 <TopicTreeList
                   topics={topics}
-                  renderTopic={(t) => <TopicRow topic={t} signedIn={signedIn} roomForExtra={roomForExtra} />}
+                  renderTopic={(t, parent) => (
+                    <TopicRow topic={t} parent={parent} signedIn={signedIn} roomForExtra={roomForExtra} waiting={waiting.get(t.id)} />
+                  )}
                 />
               </section>
             );
@@ -86,12 +103,25 @@ export default async function TopicsPage() {
   );
 }
 
-function TopicRow({ topic: t, signedIn, roomForExtra }: { topic: TopicChoiceView; signedIn: boolean; roomForExtra: boolean }) {
+function TopicRow({
+  topic: t,
+  parent,
+  signedIn,
+  roomForExtra,
+  waiting,
+}: {
+  topic: TopicChoiceView;
+  parent: TopicChoiceView | null;
+  signedIn: boolean;
+  roomForExtra: boolean;
+  /** This topic's lesson that's waiting to be read, if any. */
+  waiting?: LessonCard;
+}) {
   const facts = !t.pickable
-    ? "Pick a part below"
+    ? PARTS_NOTE
     : signedIn && t.progress && t.progress.read > 0
       ? `${t.progress.read} of ${t.progress.total} read${t.progress.finished ? " · New lessons coming soon" : ""}`
-      : `${t.lessonCount} ${t.lessonCount === 1 ? "lesson" : "lessons"}`;
+      : plural(t.lessonCount, "lesson");
   return (
     <div id={`topic-${t.id}`} className="scroll-mt-24">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -100,20 +130,32 @@ function TopicRow({ topic: t, signedIn, roomForExtra }: { topic: TopicChoiceView
         </Link>
         <span className="text-[15px] text-text-muted">{facts}</span>
       </div>
+      {parent && <p className="text-[15px] text-text-muted">Builds on {parent.name}</p>}
       {t.goal && <p className="mt-1 max-w-[62ch] text-text-muted">{t.goal}</p>}
       {signedIn && t.pickable && (
         <div className="mt-3 flex flex-wrap items-start gap-x-4 gap-y-2">
           <TopicInterest topicId={t.id} topicName={t.name} interest={t.interest} save={setTopicInterestAction} />
-          {t.interest > 0 && roomForExtra && !t.progress?.finished && (
-            <ActionForm
-              action={extraLessonAction}
-              submit="Start a lesson"
-              submitLabel={`Start a lesson in ${t.name}`}
-              pendingLabel="Opening…"
-              variant="quiet"
+          {waiting ? (
+            <Link
+              href={`/lessons/${waiting.lessonId}`}
+              className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-accent hover:no-underline"
             >
-              <input type="hidden" name="topicId" value={t.id} />
-            </ActionForm>
+              Read {waiting.title}
+            </Link>
+          ) : (
+            t.interest > 0 &&
+            roomForExtra &&
+            !t.progress?.finished && (
+              <ActionForm
+                action={extraLessonAction}
+                submit="Start a lesson"
+                submitLabel={`Start a lesson in ${t.name}`}
+                pendingLabel="Opening…"
+                variant="quiet"
+              >
+                <input type="hidden" name="topicId" value={t.id} />
+              </ActionForm>
+            )
           )}
         </div>
       )}
