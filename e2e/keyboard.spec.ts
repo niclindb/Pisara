@@ -57,6 +57,8 @@ test("a lesson quiz works from the keyboard", async ({ page, context }) => {
   await page.keyboard.press("Space");
   await tabTo(page, /Check answers/);
   await page.keyboard.press("Enter");
-  await expect(page.getByText(/1 of 1 right/)).toBeVisible();
+  // The dev server compiles the grading action on first use, which can take
+  // longer than the default 5 seconds on a cold CI runner.
+  await expect(page.getByText(/1 of 1 right/)).toBeVisible({ timeout: 15_000 });
   await expect(page.locator(":focus")).toContainText("1 of 1 right");
 });
