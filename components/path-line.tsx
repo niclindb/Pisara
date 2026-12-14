@@ -57,7 +57,7 @@ export function PathLine({
       kind: "stop",
       stop,
       focus: isFocus,
-      reached: isFocus || reachedStop(stop),
+      reached: reachedStop(stop),
       level: stop.level !== prevLevel ? levelName(stop.level) : null,
     });
     prevLevel = stop.level;

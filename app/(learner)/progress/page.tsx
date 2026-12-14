@@ -49,7 +49,7 @@ export default async function ProgressPage() {
         <div className="space-y-14">
           {topics.map((t, i) => {
             const path = paths[i];
-            const here = path ? whereYouAre(path) : null;
+            const here = path ? whereYouAre(path, t.interest === 0) : null;
             return (
               <section key={t.id} aria-labelledby={`topic-${t.id}`}>
                 <h2 id={`topic-${t.id}`} className="text-[24px] font-light tracking-[-0.01em]">
@@ -130,11 +130,11 @@ export default async function ProgressPage() {
 }
 
 /** The stop to draw large: the lesson waiting, else the next to arrive, else the last one read. */
-function whereYouAre(path: TopicPath): { stop: PathStop; note: (year: number) => string } | null {
+function whereYouAre(path: TopicPath, off: boolean): { stop: PathStop; note: (year: number) => string } | null {
   const waiting = path.stops.find((s) => s.state === "waiting");
   if (waiting) return { stop: waiting, note: () => "Ready to read" };
   const next = path.stops.find((s) => s.state === "ahead");
-  if (next) return { stop: next, note: () => "Arrives with a coming lesson" };
+  if (next) return { stop: next, note: () => (off ? "Waits while this topic is off" : "Arrives with a coming lesson") };
   const last = path.stops.at(-1);
   if (!last) return null;
   return { stop: last, note: (year) => (last.readOn ? `The last stop · Read ${formatShortDate(last.readOn, year)}` : "The last stop") };

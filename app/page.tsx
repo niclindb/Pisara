@@ -189,6 +189,6 @@ async function examplePath(pickable: TopicChoiceView[]): Promise<TopicPath> {
   const base = path && path.stops.length > 1 ? path : SAMPLE;
   return {
     ...base,
-    stops: base.stops.map((s, i) => ({ ...s, state: i < readCount(base.stops.length) ? "read" : "ahead", readOn: null })),
+    stops: base.stops.map((s, i) => ({ ...s, state: i < readCount(base.stops.length) ? "read" : i === readCount(base.stops.length) ? "waiting" : "ahead", readOn: null })),
   };
 }
