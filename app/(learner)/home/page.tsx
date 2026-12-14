@@ -4,6 +4,8 @@ import { ActionForm } from "@/components/action-form";
 import { PathLine } from "@/components/path-line";
 import { LinkButton } from "@/components/ui";
 import { loadHome, type HomeView, type LessonCard } from "@/lib/jobs/learner";
+import { gameOfTheDay } from "@/lib/games/pick";
+import type { DailyGame } from "@/lib/games/list";
 import { loadTopicPath } from "@/lib/jobs/path";
 import { loadTopicChoices } from "@/lib/jobs/topics";
 import { INBOX_LIMIT } from "@/lib/rules/constants";
@@ -19,7 +21,8 @@ export const metadata: Metadata = { title: "Home" };
 
 // Home (B5, B6, B7, C7, D3, D6): today's lesson as the large stop on its
 // topic's line, then the other waiting lessons, the weekly recap, the latest
-// milestone, the learner's topics with Start, and one suggested topic to add.
+// milestone, one suggested topic to add, today's game of the day, and the
+// learner's topics with Start.
 // It never mentions how many lessons Home can hold.
 
 export default async function HomePage() {
@@ -34,6 +37,7 @@ export default async function HomePage() {
   const doneForToday = home.waiting.length < INBOX_LIMIT && home.extrasLeftToday === 0;
   const [current, ...others] = home.waiting;
   const suggested = suggestTopic(choices.topics);
+  const game = gameOfTheDay(now);
   const suggestedParent = suggested?.parentId ? choices.topics.find((t) => t.id === suggested.parentId) : undefined;
 
   const path = current ? await loadTopicPath(db(), user.id, current.topicId) : null;
@@ -116,6 +120,36 @@ export default async function HomePage() {
         </section>
       )}
 
+      {suggested && (
+        <section aria-labelledby="suggested-heading" className="mt-12">
+          <h2 id="suggested-heading" className="font-sans! text-[15px] font-normal! text-text-muted">
+            A topic you might like
+          </h2>
+          <div className="mt-1 flex items-center justify-between gap-x-6">
+            <Link href={`/explore/${suggested.id}`} className="text-[22px] font-light underline-offset-4 hover:text-accent hover:underline">
+              {suggested.name}
+            </Link>
+            <ActionForm
+              key={suggested.id}
+              action={addTopicAction}
+              submit="Add"
+              submitLabel={`Add ${suggested.name} to your topics`}
+              pendingLabel="Adding…"
+              variant="secondary"
+            >
+              <input type="hidden" name="topicId" value={suggested.id} />
+            </ActionForm>
+          </div>
+          {(suggested.description || suggested.goal) && <p className="mt-2 max-w-[62ch]">{suggested.description || suggested.goal}</p>}
+          <p className="mt-1 text-[15px] text-text-muted">
+            {suggested.progress?.total ?? suggested.lessonCount} lessons
+            {suggestedParent?.progress?.finished ? ` · Goes deeper into ${suggestedParent.name}, which you finished` : ""}
+          </p>
+        </section>
+      )}
+
+      {game && <GameOfTheDay game={game} />}
+
       {topicsOn.length > 0 && (
         <section aria-labelledby="topics-heading" className="mt-14">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -161,33 +195,6 @@ export default async function HomePage() {
         </section>
       )}
 
-      {suggested && (
-        <section aria-labelledby="suggested-heading" className="mt-12">
-          <h2 id="suggested-heading" className="font-sans! text-[15px] font-normal! text-text-muted">
-            A topic you might like
-          </h2>
-          <div className="mt-1 flex items-center justify-between gap-x-6">
-            <Link href={`/explore/${suggested.id}`} className="text-[22px] font-light underline-offset-4 hover:text-accent hover:underline">
-              {suggested.name}
-            </Link>
-            <ActionForm
-              key={suggested.id}
-              action={addTopicAction}
-              submit="Add"
-              submitLabel={`Add ${suggested.name} to your topics`}
-              pendingLabel="Adding…"
-              variant="secondary"
-            >
-              <input type="hidden" name="topicId" value={suggested.id} />
-            </ActionForm>
-          </div>
-          {(suggested.description || suggested.goal) && <p className="mt-2 max-w-[62ch]">{suggested.description || suggested.goal}</p>}
-          <p className="mt-1 text-[15px] text-text-muted">
-            {suggested.progress?.total ?? suggested.lessonCount} lessons
-            {suggestedParent?.progress?.finished ? ` · Goes deeper into ${suggestedParent.name}, which you finished` : ""}
-          </p>
-        </section>
-      )}
     </div>
   );
 }
@@ -268,5 +275,39 @@ function TodayStop({ lesson, level, standalone = false }: { lesson: LessonCard; 
         Begin lesson
       </LinkButton>
     </div>
+  );
+}
+
+// One free daily web game, the same for everyone, changing at midnight
+// Eastern. It opens on the game's own site in a new tab.
+function GameOfTheDay({ game }: { game: DailyGame }) {
+  return (
+    <section aria-labelledby="game-heading" className="mt-12">
+      <h2 id="game-heading" className="font-sans! text-[15px] font-normal! text-text-muted">
+        Game of the day · {game.category}
+      </h2>
+      <div className="mt-1 flex items-center justify-between gap-x-6">
+        <p className="text-[22px] font-light">{game.name}</p>
+        <a
+          href={game.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-text bg-page px-5 font-semibold text-text transition-colors hover:bg-text hover:text-page"
+        >
+          Play<span className="sr-only"> {game.name} (opens in a new tab)</span>
+          <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 11l6-6M6 5h5v5" />
+          </svg>
+        </a>
+      </div>
+      <p className="mt-2 max-w-[62ch]">{game.note}</p>
+      <p className="mt-1 text-[15px] text-text-muted">
+        Free, on its own site. Found through{" "}
+        <a href="https://listdle.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-accent">
+          Listdle<span className="sr-only"> (opens in a new tab)</span>
+        </a>
+        .
+      </p>
+    </section>
   );
 }
