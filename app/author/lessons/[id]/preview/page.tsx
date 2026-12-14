@@ -18,9 +18,9 @@ export default async function LessonPreview({ params }: { params: Promise<{ id: 
   const topicName = tree.topics.find((t) => t.id === lesson.topicId)?.name ?? "";
   return (
     <LessonPageFrame>
-      <p className="mb-6 rounded-card-sm border border-border bg-surface px-4 py-3 text-[15px]">
+      <p className="mb-8 rounded-[10px] bg-accent-fill px-4 py-3 text-[15px] text-accent-fill-text">
         Preview as a learner sees it, from the last save.{" "}
-        <Link href={`/author/lessons/${id}`} className="font-medium text-primary hover:underline hover:text-accent">
+        <Link href={`/author/lessons/${id}`} className="font-semibold underline underline-offset-4 hover:no-underline">
           Back to editing
         </Link>
       </p>
