@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLine } from "@/components/contact-line";
 import { PageTitle } from "@/components/ui";
+import { env } from "@/lib/server/env";
 
 export const metadata: Metadata = { title: "Privacy" };
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "Privacy" };
 export default function PrivacyPage() {
   return (
     <>
-      <PageTitle note="Last updated November 5, 2026.">Privacy</PageTitle>
+      <PageTitle note="Last updated December 14, 2026.">Privacy</PageTitle>
       <div className="prose-lesson">
         <p>Pisara keeps only what it needs to send you lessons and show your progress. It doesn&rsquo;t sell your data or show ads.</p>
 
@@ -34,7 +35,7 @@ export default function PrivacyPage() {
         <ul>
           <li>Supabase: the database and sign-in.</li>
           <li>Vercel: hosting the website.</li>
-          <li>Resend: sending lesson emails.</li>
+          <li>{emailService()}</li>
         </ul>
 
         <h2>Your choices</h2>
@@ -54,4 +55,16 @@ export default function PrivacyPage() {
       </div>
     </>
   );
+}
+
+/**
+ * Who sends the email, matching lib/email/mailer.ts: Gmail over SMTP when
+ * SMTP_USER is set, else Resend. Sign-in emails go through the same Gmail
+ * account (Supabase's SMTP settings, docs/going-live.md).
+ */
+function emailService(): string {
+  const smtp = env.smtpUser();
+  if (smtp && !env.smtpHost().includes("gmail")) return "Our email provider: sending lesson and sign-in emails.";
+  if (!smtp && env.resendApiKey()) return "Resend: sending lesson emails.";
+  return "Google (Gmail): sending lesson and sign-in emails.";
 }

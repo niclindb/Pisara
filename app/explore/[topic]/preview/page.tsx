@@ -13,12 +13,14 @@ import { gradePreviewQuizAction } from "../../actions";
 export const metadata: Metadata = { title: "Free lesson" };
 
 // The free preview (A9): a topic's first published lesson, practice problems
-// and quiz. Nothing is saved. Ends with sign-up.
+// and quiz. Nothing is saved. Visitors see the sign-up offer right after the
+// quiz, whether or not they take it.
 export default async function PreviewPage({ params }: { params: Promise<{ topic: string }> }) {
   const { topic } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(topic)) notFound();
   const lessonId = await previewLessonId(db(), topic);
-  if (!lessonId) notFound();
+  // A topic with no lessons of its own (only parts), or none yet: its topic page says where to go.
+  if (!lessonId) redirect(`/explore/${topic}`);
   const user = await currentUser();
   const lesson = await openLessonPage(db(), user?.id ?? null, lessonId, new Date());
   if (!lesson) notFound();
@@ -34,7 +36,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ topic:
       <h2 id="signup-heading" className="text-[22px]">
         Want one of these every day?
       </h2>
-      <p className="mt-1 mb-4 text-text-muted">Pick your topics and get a short lesson each morning. It&rsquo;s free.</p>
+      <p className="mt-1 mb-4 text-text-muted">Pick your topics and get a short lesson each day. It&rsquo;s free.</p>
       <LinkButton href={signUpFor(topic)}>Sign up</LinkButton>
     </section>
   );
@@ -55,7 +57,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ topic:
         body={lesson.body}
       />
       <PracticeProblems problems={lesson.problems} />
-      <LessonQuiz quiz={lesson.quiz} grade={gradePreviewQuizAction.bind(null, lesson.id)} next={next} saves={false} />
+      <LessonQuiz quiz={lesson.quiz} grade={gradePreviewQuizAction.bind(null, lesson.id)} next={next} saves={false} nextAlways={!user} />
     </LessonPageFrame>
   );
 }

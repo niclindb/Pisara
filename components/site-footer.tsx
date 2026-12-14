@@ -9,7 +9,10 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 px-4 py-4 text-[15px] sm:px-6">
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
           <Link href="/explore" className={link}>
-            Browse topics
+            Topics
+          </Link>
+          <Link href="/how-it-works" className={link}>
+            How it works
           </Link>
           <Link href="/privacy" className={link}>
             Privacy

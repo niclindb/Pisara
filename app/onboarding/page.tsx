@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { StepsLine } from "@/components/steps-line";
 import { Wordmark } from "@/components/ui";
 import { loadTopicChoices } from "@/lib/jobs/topics";
+import { timeZoneOptions } from "@/lib/rules/time-zones";
 import { currentUser } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { paths } from "@/lib/server/paths";
@@ -17,7 +18,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   if (!user) redirect(paths.signIn);
   if (user.onboarded) redirect(paths.home);
   const choices = await loadTopicChoices(db(), user.id);
-  const zones = Intl.supportedValuesOf("timeZone");
+  const zones = timeZoneOptions(Intl.supportedValuesOf("timeZone"), new Date());
   // From a topic's "Sign up": that topic starts turned on, if it can be.
   const { topic } = await searchParams;
   const startWith = choices.topics.find((t) => t.id === topic && t.pickable) ?? null;

@@ -6,11 +6,14 @@ import { ActionForm } from "@/components/action-form";
 import { Markdown } from "@/components/markdown";
 import { TopicInterest } from "@/components/topic-interest";
 import { PathLine } from "@/components/path-line";
+import { PARTS_NOTE } from "@/components/topic-tree";
 import { LinkButton } from "@/components/ui";
 import { loadTopicPath } from "@/lib/jobs/path";
-import { previewLessonId } from "@/lib/jobs/learner";
+import { loadHome, previewLessonId } from "@/lib/jobs/learner";
 import { loadTopicChoices } from "@/lib/jobs/topics";
+import { canStartExtra } from "@/lib/rules/extra";
 import { levelName } from "@/lib/rules/levels";
+import { plural, sameWords } from "@/lib/rules/words";
 import { currentUser } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { signUpFor } from "@/lib/server/paths";
@@ -45,6 +48,31 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
   const next = path?.stops.find((s) => s.state === "waiting");
   const levels = path ? [...new Set(path.stops.map((s) => s.level))].sort() : [];
   const year = new Date().getUTCFullYear();
+  // A lesson from this topic that's already waiting is offered instead of starting another.
+  const home = user && topic.pickable && topic.progress ? await loadHome(db(), user.id, new Date()) : null;
+  const waiting = home?.waiting.find((l) => l.topicId === id);
+  const roomForExtra = home ? canStartExtra(home.waiting.length, home.extrasLeftToday) : false;
+  // Some topics' goal and description say the same thing; say it once, under About.
+  const showGoal = Boolean(topic.goal) && !sameWords(topic.goal, topic.description);
+
+  const parts = children.length > 0 && (
+    <section aria-labelledby="sub-heading" className="mt-14">
+      <h2 id="sub-heading" className="mb-3 text-[22px]">
+        {topic.pickable ? "Go deeper" : "Its parts"}
+      </h2>
+      <ul className="divide-y divide-hairline border-y border-hairline">
+        {children.map((c) => (
+          <li key={c.id} className="py-4">
+            <Link href={`/explore/${c.id}`} className="text-[19px] font-semibold underline-offset-4 hover:text-accent hover:underline">
+              {c.name}
+            </Link>
+            {c.goal && <p className="mt-1 text-text-muted">{c.goal}</p>}
+            {c.pickable && <p className="mt-1 text-[15px] text-text-muted">{plural(c.lessonCount, "lesson")}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -63,26 +91,37 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
         )}
       </nav>
       <h1 className="text-[38px] font-light leading-[1.05] tracking-[-0.02em] sm:text-[52px]">{topic.name}</h1>
-      {topic.goal && <p className="mt-4 max-w-[52ch] text-[19px] leading-snug">{topic.goal}</p>}
+      {showGoal && <p className="mt-4 max-w-[52ch] text-[19px] leading-snug">{topic.goal}</p>}
       <p className="mt-3 text-text-muted">
         {topic.pickable
           ? [
-              `${topic.lessonCount} ${topic.lessonCount === 1 ? "lesson" : "lessons"}`,
+              plural(topic.lessonCount, "lesson"),
               levels.length > 1 ? `${levelName(levels[0]!)} to ${levelName(levels.at(-1)!)}` : levels.length ? levelName(levels[0]!) : null,
               signedIn && topic.progress && topic.progress.read > 0 ? `${topic.progress.read} read` : null,
             ]
               .filter(Boolean)
               .join(" · ")
-          : "Coming soon"}
+          : `${PARTS_NOTE}.`}
       </p>
 
       {topic.pickable && signedIn && topic.progress && (
         <section aria-label="Your settings for this topic" className="mt-8 flex flex-wrap items-start gap-x-4 gap-y-3">
           <TopicInterest topicId={topic.id} topicName={topic.name} interest={topic.interest} save={setTopicInterestAction} />
-          {topic.interest > 0 && !topic.progress.finished && (
-            <ActionForm action={extraLessonAction} submit="Start a lesson" pendingLabel="Opening…" variant="quiet">
-              <input type="hidden" name="topicId" value={topic.id} />
-            </ActionForm>
+          {waiting ? (
+            <Link
+              href={`/lessons/${waiting.lessonId}`}
+              className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-accent hover:no-underline"
+            >
+              Read {waiting.title}
+            </Link>
+          ) : (
+            topic.interest > 0 &&
+            roomForExtra &&
+            !topic.progress.finished && (
+              <ActionForm action={extraLessonAction} submit="Start a lesson" pendingLabel="Opening…" variant="quiet">
+                <input type="hidden" name="topicId" value={topic.id} />
+              </ActionForm>
+            )
           )}
           {topic.interest === 0 && topic.prerequisiteNote && <p className="w-full text-[15px] text-text-muted">{topic.prerequisiteNote}</p>}
           {topic.progress.finished && <p className="w-full text-[15px] text-text-muted">You&rsquo;ve read every lesson. New ones are coming soon.</p>}
@@ -130,8 +169,11 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
         </section>
       )}
 
+      {!topic.pickable && parts}
+
       {topic.description && (
-        <section aria-labelledby="about-heading" className="mt-14 border-t border-hairline pt-8">
+        // Right under the parts list's closing rule, About needs no rule of its own.
+        <section aria-labelledby="about-heading" className={`mt-14 ${!topic.pickable && parts ? "" : "border-t border-hairline pt-8"}`}>
           <h2 id="about-heading" className="mb-3 text-[22px]">
             About this topic
           </h2>
@@ -139,23 +181,7 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
         </section>
       )}
 
-      {children.length > 0 && (
-        <section aria-labelledby="sub-heading" className="mt-14">
-          <h2 id="sub-heading" className="mb-3 text-[22px]">
-            Go deeper
-          </h2>
-          <ul className="divide-y divide-hairline border-y border-hairline">
-            {children.map((c) => (
-              <li key={c.id} className="py-4">
-                <Link href={`/explore/${c.id}`} className="text-[19px] font-semibold underline-offset-4 hover:text-accent hover:underline">
-                  {c.name}
-                </Link>
-                {c.goal && <p className="mt-1 text-text-muted">{c.goal}</p>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {topic.pickable && parts}
     </div>
   );
 }
