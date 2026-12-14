@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/action-form";
-import { Card, Field, PageTitle } from "@/components/ui";
+import { Field, PageTitle } from "@/components/ui";
 import { loadSettings } from "@/lib/jobs/settings";
 import { addDays, formatDate } from "@/lib/rules/dates";
 import { DISPLAY_NAME_MAX } from "@/lib/rules/onboarding";
@@ -22,16 +22,16 @@ export default async function SettingsPage() {
   if (!zones.includes(s.timeZone)) zones.unshift(s.timeZone);
   const year = Number(s.today.slice(0, 4));
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="max-w-2xl">
       <PageTitle>Settings</PageTitle>
 
-      <Card aria-labelledby="you-heading">
-        <h2 id="you-heading" className="mb-4 text-[22px]">
+      <section aria-labelledby="you-heading" className="border-t border-hairline pt-8">
+        <h2 id="you-heading" className="mb-6 text-[22px] font-semibold">
           You and your lessons
         </h2>
-        <ActionForm action={saveSettingsAction} submit="Save settings" className="space-y-5">
+        <ActionForm action={saveSettingsAction} submit="Save settings" className="space-y-6">
           <p>
-            <span className="font-medium">Email</span>
+            <span className="font-semibold">Email</span>
             <span className="block text-text-muted">{s.email}</span>
           </p>
           <Field label="Your name (optional)" hint="Only used to greet you. Nobody else sees it.">
@@ -59,55 +59,59 @@ export default async function SettingsPage() {
               </select>
             )}
           </Field>
-          <label className="flex min-h-11 items-center gap-3">
-            <input type="checkbox" name="emailsEnabled" defaultChecked={s.emailsEnabled} className="h-5 w-5" />
+          <label className="flex min-h-11 items-start gap-3 pb-2">
+            <input type="checkbox" name="emailsEnabled" defaultChecked={s.emailsEnabled} className="mt-0.5 size-5 shrink-0 accent-text" />
             <span>
-              <span className="font-medium">Email me each lesson</span>
+              <span className="font-semibold">Email me each lesson</span>
               <span className="block text-[15px] text-text-muted">With emails off, lessons still wait on Home.</span>
             </span>
           </label>
         </ActionForm>
-      </Card>
+      </section>
 
-      <Card aria-labelledby="pause-heading">
-        <h2 id="pause-heading" className="mb-2 text-[22px]">
+      <section aria-labelledby="pause-heading" className="mt-12 border-t border-hairline pt-8">
+        <h2 id="pause-heading" className="mb-2 text-[22px] font-semibold">
           Pause lessons
         </h2>
         {s.pausedUntil ? (
           <>
-            <p className="mb-4">
+            <p className="mb-5 rounded-[10px] bg-accent-fill px-4 py-3 text-accent-fill-text">
               Paused. Lessons start again on {formatDate(addDays(s.pausedUntil, 1), year)}.
             </p>
             <ActionForm action={resumeAction} submit="Resume now" variant="secondary" />
           </>
         ) : (
           <>
-            <p className="mb-4 text-text-muted">Going away? No lessons arrive while paused, and your progress stays.</p>
-            <ActionForm action={pauseAction} submit="Pause" variant="secondary" className="space-y-4">
+            <p className="mb-6 text-text-muted">Going away? No lessons arrive while paused, and your progress stays.</p>
+            <ActionForm action={pauseAction} submit="Pause" variant="secondary" className="space-y-5">
               <Field label="Last day with no lessons">
                 {(p) => <input {...p} type="date" name="pausedUntil" min={s.today} max={addDays(s.today, MAX_PAUSE_DAYS)} required />}
               </Field>
             </ActionForm>
           </>
         )}
-      </Card>
+      </section>
 
-      <Card aria-labelledby="account-heading">
-        <h2 id="account-heading" className="mb-4 text-[22px]">
+      <section aria-labelledby="account-heading" className="mt-12 border-t border-hairline pt-8">
+        <h2 id="account-heading" className="mb-2 text-[22px] font-semibold">
           Account
         </h2>
-        <form action="/auth/sign-out" method="post" className="mb-6">
-          <button className="font-medium text-primary underline underline-offset-4 hover:no-underline hover:text-accent">Sign out</button>
+        <form action="/auth/sign-out" method="post">
+          <button className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-accent hover:no-underline">
+            Sign out
+          </button>
         </form>
-        <p className="mb-3 text-text-muted">Deleting your account removes your topics, lessons, answers and progress for good.</p>
-        <ActionForm
-          action={deleteAccountAction}
-          submit="Delete my account"
-          pendingLabel="Deleting…"
-          variant="danger"
-          confirm="Delete your account and everything in it? This can't be undone."
-        />
-      </Card>
+        <div className="mt-12 border-t border-hairline pt-8">
+          <p className="mb-5 text-text-muted">Deleting your account removes your topics, lessons, answers and progress for good.</p>
+          <ActionForm
+            action={deleteAccountAction}
+            submit="Delete my account"
+            pendingLabel="Deleting…"
+            variant="danger"
+            confirm="Delete your account and everything in it? This can't be undone."
+          />
+        </div>
+      </section>
     </div>
   );
 }

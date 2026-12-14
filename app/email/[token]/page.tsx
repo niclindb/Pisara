@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/action-form";
-import { Card, Field, Wordmark } from "@/components/ui";
+import { Field, Wordmark } from "@/components/ui";
 import { loadEmailPreferences } from "@/lib/jobs/settings";
 import { addDays } from "@/lib/rules/dates";
 import { MAX_PAUSE_DAYS } from "@/lib/rules/settings";
@@ -17,51 +17,53 @@ export default async function EmailPreferencesPage({ params }: { params: Promise
   const { token } = await params;
   const prefs = await loadEmailPreferences(db(), decodeURIComponent(token), env.unsubscribeSecret(), new Date());
   return (
-    <main id="main" className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12">
-      <div className="mb-8 text-center">
+    <>
+      <header className="mx-auto w-full max-w-md px-4 pt-6">
         <Wordmark />
-      </div>
-      <Card>
+      </header>
+      <main id="main" className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12">
         {!prefs ? (
           <>
-            <h1 className="mb-3 text-[28px]">This link doesn&rsquo;t work</h1>
-            <p>Use the Email settings link in your latest Pisara email, or sign in and open Settings.</p>
+            <h1 className="text-[40px] font-light leading-[1.05] tracking-[-0.02em]">This link doesn&rsquo;t work</h1>
+            <p className="mt-3 text-text-muted">Use the Email settings link in your latest Pisara email, or sign in and open Settings.</p>
           </>
         ) : (
-          <div className="space-y-6">
+          <>
             {prefs.emailsEnabled ? (
-              <div>
-                <h1 className="mb-2 text-[28px]">Email settings</h1>
-                <p className="mb-4">
-                  Pisara emails <span className="font-medium">{prefs.email}</span> each morning with your lesson.
+              <section>
+                <h1 className="text-[40px] font-light leading-[1.05] tracking-[-0.02em]">Email settings</h1>
+                <p className="mt-3 mb-8">
+                  Pisara emails <span className="font-semibold">{prefs.email}</span> each morning with your lesson.
                   {prefs.pausedUntil ? ` Lessons are paused through ${prefs.pausedUntil}.` : ""}
                 </p>
                 <ActionForm action={emailsOffAction.bind(null, token)} submit="Turn off emails" pendingLabel="Turning off…" />
-              </div>
+              </section>
             ) : (
-              <div>
-                <h1 className="mb-2 text-[28px]">Emails are off</h1>
-                <p className="mb-4">
-                  We won&rsquo;t email <span className="font-medium">{prefs.email}</span> any more. Lessons still wait on Home when
+              <section>
+                <h1 className="text-[40px] font-light leading-[1.05] tracking-[-0.02em]">Emails are off</h1>
+                <p className="mt-3 mb-8">
+                  We won&rsquo;t email <span className="font-semibold">{prefs.email}</span> any more. Lessons still wait on Home when
                   you sign in.
                 </p>
-                <ActionForm action={emailsOnAction.bind(null, token)} submit="Turn emails back on" variant="secondary" />
-              </div>
+                <ActionForm action={emailsOnAction.bind(null, token)} submit="Turn emails back on" />
+              </section>
             )}
-            <div className="border-t border-hairline pt-6">
-              <h2 className="mb-2 text-[22px]">Or take a break</h2>
-              <p className="mb-4 text-text-muted">Pause lessons and emails until a date, then they start again.</p>
-              <ActionForm action={pauseFromEmailAction.bind(null, token)} submit="Pause" variant="secondary" className="space-y-4">
+            <section aria-labelledby="break-heading" className="mt-12 border-t border-hairline pt-8">
+              <h2 id="break-heading" className="mb-2 text-[22px] font-semibold">
+                Or take a break
+              </h2>
+              <p className="mb-6 text-text-muted">Pause lessons and emails until a date, then they start again.</p>
+              <ActionForm action={pauseFromEmailAction.bind(null, token)} submit="Pause" variant="secondary" className="space-y-5">
                 <Field label="Last day with no lessons">
                   {(p) => (
                     <input {...p} type="date" name="pausedUntil" min={prefs.today} max={addDays(prefs.today, MAX_PAUSE_DAYS)} required />
                   )}
                 </Field>
               </ActionForm>
-            </div>
-          </div>
+            </section>
+          </>
         )}
-      </Card>
-    </main>
+      </main>
+    </>
   );
 }
