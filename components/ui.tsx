@@ -24,10 +24,6 @@ export function LinkButton({ variant = "primary", className = "", ...props }: Co
   return <Link {...props} className={`${base} ${variants[variant]} ${className}`} />;
 }
 
-export function Card({ className = "", ...props }: ComponentProps<"section">) {
-  return <section {...props} className={`rounded-card border border-hairline bg-surface p-5 sm:p-6 ${className}`} />;
-}
-
 /** The page's h1, light and large. `note` is a quiet line under it (never a label above it). */
 export function PageTitle({ children, note }: { children: ReactNode; note?: ReactNode }) {
   return (

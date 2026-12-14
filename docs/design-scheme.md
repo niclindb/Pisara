@@ -1,113 +1,122 @@
 # Pisara design scheme
 
-_Version 1, November 4, 2026. Chosen with Nick in the design thread. Screen mockups: [Pisara screens](https://claude.ai/artifact/DjmwtVNNWmDHdWKbaGTuoV)._
+_Version 2, December 13, 2026: "the line diagram". This replaces version 1 (Fjord navy, Mist, cherry and cyan, with Libre Baskerville and Karla). Only the name and the river-stone logo carry over._
 
-## 1. Base colors
+Each topic is a line of stops, and the learner moves one stop a day. The page is white with ink text, and has one warm accent for the stop you're on and the one thing to do next. Everything else is held back so that the line and the lesson stand out.
 
-| Name | Hex | Role |
-|---|---|---|
-| Fjord navy | `#0B2545` | The main color: primary buttons and the home page hero. Text is a darker shade of it |
-| Mist | `#D0D7DC` | The neutral. Page and card backgrounds are lighter tints of it |
-| Cherry plum | `#6B1040` | The red in light mode |
-| Lit black cherry | `#7A0F3A` | The red in dark mode; topic labels lift to `#D7527F` so small text stays readable, and fills deepen to a soft tint `#3F1B37` |
-| Electric cyan | `#00C2FF` | The bright accent. Used for fills and highlights, never as small text on light backgrounds |
+## 1. Colors
 
-No yellows.
-
-## 2. Color tokens
-
-Use these names in code (Tailwind theme and CSS variables). The same values are checked by `lib/a11y/color-pairs.ts` on every pull request. All text pairs meet WCAG 2.2 AA (4.5:1), and borders, focus rings and controls meet 3:1, in both modes.
+The palette is ink and one accent. Use the token names in code: Tailwind theme and the CSS variables in `app/globals.css`. Every pair is checked by `lib/a11y/color-pairs.ts` on each pull request. Text meets WCAG 2.2 AA (4.5:1) and borders, focus rings and controls meet 3:1, in both modes.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `page` | `#E5E9EC` | `#040F1C` | Page background |
-| `surface` | `#F9FAFB` | `#061528` | Cards, panels, the top bar |
-| `text` | `#07182D` | `#F3F5F6` | Body text and headings |
-| `textMuted` | `#5C6774` | `#D0D7DC` | Dates, reading time, hints |
-| `border` | `#6E7A86` | `#6B7C8F` | Input and quiz option borders |
-| `hairline` | `#B8C0C7` | `#293646` | Decorative dividers only (not for controls) |
-| `primary` | `#0B2545` | `#00C2FF` | Primary buttons and links |
-| `primaryText` | `#FFFFFF` | `#040F1C` | Text on primary buttons |
-| `accent` | `#6B1040` | `#D7527F` | Topic labels, step numbers, links on hover (black cherry) |
-| `accentFill` | `#6B1040` | `#3F1B37` | Milestone card and other cherry fills |
-| `accentFillText` | `#FFFFFF` | `#F3F5F6` | Text on cherry fills |
-| `bright` | `#00C2FF` | `#00C2FF` | Highlighted words, "lessons waiting" badge, progress, home page buttons |
-| `brightText` | `#07182D` | `#040F1C` | Text on bright fills |
-| `focusRing` | `#0B2545` | `#00C2FF` | Keyboard focus ring |
-| `success` | `#0B6B4F` | `#7FE0B5` | Right answers, with a check mark and "Correct" |
-| `successBg` | `#E1F2EA` | `#083336` | Right answer box |
-| `danger` | `#B3123F` | `#FF8FAB` | Missed quiz answers (with a cross and "Not quite"), form errors and delete buttons. A cool crimson, kept apart from the cherry accent |
-| `dangerBg` | `#FBE6EC` | `#3A1225` | Missed answer box, error summary box |
-| `heroBg` | `#0B2545` | `#061528` | Home page hero band |
-| `heroText` | `#FFFFFF` | `#F3F5F6` | Hero headline and navigation |
-| `heroMuted` | `#D0D7DC` | `#D0D7DC` | Hero intro text |
+| `page` | `#FFFFFF` | `#121416` | Page background |
+| `surface` | `#F6F6F4` | `#1A1D20` | Rare quiet panels, such as the danger button fill |
+| `text` | `#16191C` | `#EDEEEF` | Body text, headings and the line itself |
+| `textMuted` | `#5E6369` | `#A9AEB3` | Dates, reading time, notes under titles, category headings |
+| `border` | `#777C82` | `#7C8288` | Inputs, quiz options, hollow stops |
+| `hairline` | `#E3E4E6` | `#2C3035` | Rules between list rows, and the line beyond where you are |
+| `primary` | `#16191C` | `#EDEEEF` | Links and quiet buttons (ink) |
+| `primaryText` | `#FFFFFF` | `#121416` | Text on ink fills |
+| `accent` / `bright` | `#B8490C` | `#F08A4B` | Today's stop ring, the one main button, link hover |
+| `brightText` | `#FFFFFF` | `#121416` | Text on the accent button |
+| `accentFill` | `#FCEBDD` | `#3A2417` | Inside the ready-stop ring, selection, gentle "already on" notes |
+| `accentFillText` | `#16191C` | `#EDEEEF` | Text on `accentFill` |
+| `focusRing` | `#16191C` | `#EDEEEF` | 3px keyboard focus outline, 2px offset |
+| `success` / `successBg` | `#1E6B47` / `#EAF4EE` | `#7CD3A6` / `#12301F` | The learner's right pick, with a check and "Correct" |
+| `danger` / `dangerBg` | `#B42318` / `#FDEDEB` | `#FF8A80` / `#3A1714` | A missed answer (cross and "Not quite"), form errors, delete |
 
-**Links on hover** turn cherry (`accent`) and gain an underline; links that are underlined at rest lose it instead. In the navy home page header they turn `bright`. Hover never looks like a resting link.
+**The accent is rare.** It marks today's stop and the single main action on a screen, such as "Begin lesson", "Sign up" or "Continue". Every other button is ink. If two orange things compete on one screen, one of them is wrong. On pages that show many lines at once (Progress), the focus ring turns ink (`quietFocus`) so the accent isn't repeated.
 
-Dark mode follows the device setting, with a manual switch later.
+**Links** are ink and underlined. On hover they turn accent and lose the underline. Dark mode follows the device setting.
 
-### Dark mode is quieter
+There are no gradients, shadows, tinted backgrounds or decorative colors.
 
-There are only two modes, Light and Dark. Cyan glows on dark backgrounds, so dark mode uses it in fewer places than light mode:
+## 2. Type
 
-- Cyan stays on primary buttons, highlighted words and the "lessons waiting" badge.
-- Progress bars and the avatar use Mist (`textMuted`) instead of the primary color.
-- The top band on the Today card is a thin 2px cherry (`accent`) line, not a 6px cyan bar.
-- The milestone card is a soft cherry tint (`accentFill`) with normal text color.
-- Secondary buttons in the navigation are outlined, not filled.
+There's one family: **Source Sans 3**, loaded with `next/font` (`--font-source-sans`).
 
-## 3. Type
+| Role | Size / leading | Weight |
+|---|---|---|
+| Page title (`PageTitle`) | 34px, 42px from `sm` / 1.08, −0.02em | 300 (light) |
+| Lesson title | 32px+ / 1.15 | 300 |
+| Section heading (h2) | 22px | 600 |
+| Body and UI | 17px / 1.55 | 400 |
+| Lesson text (`.prose-lesson`) | 18px / 1.75, max 65ch | 400 |
+| Meta (dates, minutes, stop N of M) | 15px | 400, `textMuted` |
+| Dense tables (author runs) | 14px, 15px from `sm` | 400 |
 
-| Role | Font | Weight | Notes |
-|---|---|---|---|
-| Headings, lesson titles, wordmark | Libre Baskerville | 700 (400 italic for emphasis) | `text-wrap: balance` on headings |
-| Body, lesson text, buttons, labels | Karla | 400, 500, 700 | Lesson text 18px, line height 1.75, about 65 characters wide |
+- Headings use `text-wrap: balance` and −0.01em tracking. Numbers use tabular figures everywhere.
+- Large titles are light, and section headings are semibold. Contrast comes from that size and weight jump, not from color.
+- There are **no eyebrows**: no small uppercase labels above headings. Context goes in a quiet note *under* the title.
 
-Fallbacks: `Georgia, serif` for headings, `system-ui, sans-serif` for body. Load both from Google Fonts (or self-host with `next/font`).
+## 3. The line
 
-Scale (px): 13 labels · 15 meta · 16 UI · 18 lesson text · 22 section heading · 32 page title · 42 lesson title · 52 home headline. Small uppercase labels use 0.08em letter spacing.
+The line is the signature element (`components/path-line.tsx`, data from `lib/jobs/path.ts`). It runs vertically, with a 3px rail 19px from the left edge of its column.
 
-## 4. Shape and spacing
+| Stop | Mark | Meaning |
+|---|---|---|
+| Read | Solid ink dot, 13px | Done. Meta shows the short date ("Read Dec 7") |
+| Ready | 28px accent ring with an `accentFill` center | Today's or a waiting lesson; the one you can open |
+| Ahead | Hollow dot with a `border` color edge | Not yet delivered; shown, but can't be opened |
+| Goal | Rounded square, solid once reached | The topic's goal, at the end of the line |
 
-- Corner radius: 8px for buttons and inputs, 12px for small cards, 16px for main cards.
-- Spacing steps (px): 4, 8, 12, 16, 20, 24, 32, 48, 64.
-- Cards: `surface` fill with a `hairline` border, no heavy shadows inside the app. The home page lesson-card stack is the one place with a soft shadow.
-- Today's lesson card has a 6px `bright` band on top.
+- The rail is ink up to where you are, then `hairline` after it. Skipped runs of stops collapse into a dashed gap with a count ("3 earlier stops", "4 more stops").
+- Pages choose the window size: Home shows up to 3 stops each side of the focus, Progress 2, the lesson page shows 1 on each side, and the topic page shows the whole path.
+- The other uses of the motif follow the same marks:
+  - `StepsLine` for sign-up: Your email / Pick topics / First lesson.
+  - The recap's question dots.
+  - History's ink timeline.
+  - The hero illustration on the landing page.
 
-## 5. Logo
+## 4. Layout and shape
 
-The mark is a smooth river stone with a drop worn through it, from the saying "drop by drop wears away the stone": small lessons, every day, change something solid. The hole has a sloping rim, and a short crescent of light runs along the stone's upper left edge. The name beside it is **pisara** in Libre Baskerville Bold, traced to outlines so it never depends on the font loading.
+- **Ruled lists, not cards.** Rows are separated by `hairline` rules. A section that closes a page (the sign-up offer, "What's next") gets a full-weight ink rule above it. There are no card containers, stat tiles or progress bars, and there's no `Card` component.
+- **Buttons are pills**, at least 44px tall and semibold. They come in four variants:
+  - `primary` (accent), for the one main action.
+  - `secondary` (ink outline, which fills ink on hover).
+  - `quiet` (an underlined ink link with no padding).
+  - `danger` (a crimson outline).
+- **Inputs** have 10px corners and a `border` outline that turns ink on hover and focus. They're at least 48px tall.
+- **Widths:** the app column is `max-w-5xl` and lessons are `44rem`. The line keeps its 19px rail at every width, so it works on 320px screens without sideways scrolling.
+- **Spacing steps** (px): 4, 8, 12, 16, 24, 32, 48, 64. Sections are separated by space and a rule, never by boxes.
 
-Files live in `public/brand/`:
+## 5. Interest levels
 
-| File | Use |
-|---|---|
-| `pisara-logo-horizontal-light.svg` / `-dark.svg` | Main logo, the icon beside the name. Use `-light` on light backgrounds and `-dark` on dark ones. PNG copies are for email |
-| `pisara-logo-stacked-light.svg` / `-dark.svg` | The icon above the name, for square spaces |
-| `pisara-logo-*-navy.svg` / `-white.svg` | One-color versions for single-ink print. The light and shade become thin gaps |
-| `pisara-icon-light.svg` / `-dark.svg`, `-navy`, `-white` | The icon alone |
-| `pisara-app-icon.svg`, `-1024.png`, `-512.png` | Square app icon on navy. The OS rounds the corners |
+There are three named levels plus Off. They're shown as radio pills in `components/interest-control.tsx`, never as numbers.
 
-Next.js picks up the browser icons from `app/` automatically: `app/icon.svg` (switches to the dark version when the browser is in dark mode), `app/favicon.ico` (16, 32 and 48 px), and `app/apple-icon.png` (180 px home-screen icon).
+| Label | Stored | Picking weight |
+|---|---|---|
+| Off | 0 | Not picked |
+| Now and then | 1 | 1 |
+| Regularly | 3 | 3 |
+| Often | 5 | 5 |
 
-Logo colors:
+## 6. Logo
 
-| Part | Light mode | Dark mode | App icon |
-|---|---|---|---|
-| Stone | `#0B2545` | `#DCE2E7` | `#E5E9EC` on `#0B2545` |
-| Light and worn rim | `#3B5A80` | `#9AA8B6` | `#A9B7C5` |
+The river stone with a drop worn through it stays, from the saying "drop by drop wears away the stone". In the app, the wordmark is drawn as a CSS mask of `public/brand/pisara-logo-horizontal-navy.svg` filled with `text`, so it's ink in light mode and near-white in dark mode (`Wordmark` in `components/ui.tsx`). Browser and app icons are unchanged: `app/icon.svg`, `app/favicon.ico`, `app/apple-icon.png` and `public/brand/`.
 
-Logos are exempt from WCAG contrast rules, but the stone still stands out clearly: it is at least 12.6:1 against every page and surface color, and the shade is at least 6.8:1. These colors are only for the logo, so they are not in `lib/a11y/color-pairs.ts`.
+The rules haven't changed:
+- Keep clear space around the logo at least as wide as the drop.
+- Don't use the icon below 16px or the horizontal logo below 20px tall.
+- Don't recolor, stretch, rotate or add effects to the logo.
+- Don't use the accent in the logo.
 
-Rules:
-- Leave clear space around the logo at least as wide as the drop.
-- Don't use the icon smaller than 16 px, or the horizontal logo shorter than 20 px.
-- Don't recolor, stretch, rotate or add effects to the logo. Don't put the light-mode logo on navy or the dark-mode logo on a light background.
-- Don't use cyan in the logo. Cyan stays the spark color in the app.
+_The logo's navy predates this scheme. A refresh to ink is a separate, later decision._
 
-## 6. Rules of thumb
+## 7. Email
 
-- Cyan is a spark: highlights, badges, progress and a few buttons. Don't use it for paragraphs or small text on light backgrounds.
-- Black cherry marks topics and celebrations. A missed quiz answer uses `danger` (cool crimson, never a warm red) with a cross and "Not quite". Green only marks the learner's own pick when it was right; after a miss the right answer is not lit up, only named in plain text ("The answer: …") above the explanation.
-- Milestone wording never mentions days in a row or missed days (see design.md section 5.5).
+The emails are in `lib/email/templates.ts`.
+- Inline styles only: Source Sans 3 with system fallbacks, and ink text on white.
+- One accent pill for the action.
+- The daily lesson sits beside a 3px ink rail, echoing the line.
+- No images, web fonts or SVG, since email clients strip them.
+- The footer is muted, above a hairline rule, with Email settings, Stop these emails and Privacy.
+
+## 8. Rules of thumb
+
+- One accent per screen. A second one needs a reason.
+- Show standing in words ("Beginner", "stop 5 of 12"), never with bars, percentages or scores beyond a quiz result.
+- Milestones and copy never mention days in a row or missed days (design.md section 5.5).
+- A missed answer is crimson with a cross and "Not quite". After a miss, the right answer is named in plain text ("The answer: …"), not lit up.
 - Any new color goes into `lib/a11y/color-pairs.ts` first, with every pair it's used in.

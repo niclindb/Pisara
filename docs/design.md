@@ -153,7 +153,7 @@ Practice problems aren't graded or recorded and never enter review. Readable by 
 | Column | Type | Notes |
 |---|---|---|
 | user_id, topic_id | uuid | Primary key together |
-| interest | int | 0 = Off, otherwise 1–5. The level is also the weight (A4). |
+| interest | int | 0 = Off, 1 = Now and then, 3 = Regularly, 5 = Often. The value is also the weight (A4). Changed from 1–5 on Dec 13, 2026. |
 | last_delivered_at | timestamptz | Used for the freshness boost (B2) |
 
 **deliveries** (the inbox)
@@ -224,7 +224,7 @@ eligible topics = topics where
              and some other topic is eligible)
 
 for each eligible topic:
-    weight    = interest                            // 1–5; Off topics aren't eligible
+    weight    = interest                            // 1, 3 or 5; Off topics aren't eligible
     days      = days since last_delivered_at (never = 10)
     freshness = 1 + min(days, 10) * 0.10            // up to 2×
     score     = weight * freshness
@@ -317,7 +317,7 @@ Explore and the topic page are shared with signed-in learners, who see their own
 | Path | Page | What it shows | Stories |
 |---|---|---|---|
 | `/` | Landing | What Pisara is and how it works, email sign-up, "Browse topics". Signed-in learners go to Home. | A1, A9 |
-| `/explore` | Explore topics | Categories and the topic tree; each topic's description, goal and lesson count. Only topics with 3+ published lessons. | A2, A3, A3a, A9 |
+| `/explore` | Topics | Categories and the topic tree; each topic's description, goal and lesson count. Only topics with 3+ published lessons. Signed-in learners also set interest levels here (see `/topics`). | A2, A3, A3a, A9 |
 | `/explore/[topic]` | Topic page | Goal, description, lesson count, parent (with prerequisite note), sub-topics. Signed out: "Read the first lesson free" and sign-up. Signed in: interest control, level, lessons read, Start (an extra lesson in this topic), "New lessons coming soon". No lesson list, so there's no reading ahead. | A3, A3a, A4, A9, D1, D2, E5 |
 | `/explore/[topic]/preview` | Lesson preview | The topic's first published lesson with its practice problems and quiz. Nothing saved. Ends with sign-up. | A9 |
 
@@ -337,7 +337,7 @@ Explore and the topic page are shared with signed-in learners, who see their own
 | `/recap/[id]` | Weekly recap | Five questions one at a time, then results and any milestone. | C7, C6, D3 |
 | `/progress` | Progress | Topic tree with level and lessons read toward each goal, "Go deeper", review accuracy, total lessons read. | D1, D8, C9 |
 | `/history` | Lesson history | Read lessons newest first, filter by topic, re-read. | D5, C4, E7 |
-| `/topics` | My topics | Topic tree with interest controls and a Start button on each turned-on topic for an extra lesson in it; prerequisite notes, note above 8 topics. | B7, D2, D4, A3a, A4, E5 |
+| `/topics` | (redirect) | Merged into `/explore` on Dec 13, 2026: one Topics page with the topic tree, interest controls, a Start button on each turned-on topic for an extra lesson in it, prerequisite notes and the note above 8 topics. | B7, D2, D4, A3a, A4, E5 |
 | `/settings` | Settings | Display name, email, time zone, recap day, emails on/off, pause, sign out, delete account (with confirmation). | A5, A10, B3, D6, D9 |
 
 ### Author (role = author only)
@@ -454,7 +454,7 @@ A simple author-only `/author/stats` page can show these later. For the MVP, sav
 - **Lesson levels:** Beginner, Intermediate and Advanced, stored as 1–3 (decided Nov 5, 2026). The same words show a learner's standing in a topic. _Draft 2 had open-ended numbered levels._
 - **Delivery time:** one run a day for everyone, at 8am Eastern (decided Nov 4, 2026). Learners don't choose a time in the MVP (A8 is Later). _Changed in draft 2; draft 1 had an hourly job and a chosen hour._
 - **"Lessons waiting" email:** first day the inbox is full, again 7 days later, a last "still here" note 30 days after that, then never again until a lesson is read (the third note added Nov 5, 2026).
-- **Interest levels:** Off, or 1–5 where the level is the weight.
+- **Interest levels:** Off, Now and then, Regularly or Often, stored as 0, 1, 3 and 5, where the value is the weight (changed from 1–5 on Dec 13, 2026).
 - **Sub-topics:** topics form a tree of any depth; any topic can be picked; the parent is a soft prerequisite.
 - **Review:** only missed questions enter review; up to 2 review questions a day.
 - **Progress:** counts read lessons, not delivered ones.
@@ -463,5 +463,5 @@ A simple author-only `/author/stats` page can show these later. For the MVP, sav
 ## 15. Open questions
 
 1. **Domain:** Pisara stays on the free vercel.app address (decided Nov 4, confirmed Nov 6, 2026). Email goes out from a Gmail account, which caps sending at about 500 a day; a domain and Resend become necessary past roughly 400 learners.
-2. **Look and feel:** colors and fonts are decided in [design-scheme.md](design-scheme.md). The logo is still open; the wordmark is the stand-in.
+2. **Look and feel:** decided in [design-scheme.md](design-scheme.md), version 2 ("the line diagram", Dec 13, 2026). The river-stone logo stays for now.
 3. **Lesson images:** text only for the MVP, or allow images in lessons? Images need file storage (Supabase Storage can do it).

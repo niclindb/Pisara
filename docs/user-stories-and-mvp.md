@@ -27,7 +27,7 @@ Pisara sends you a short lesson on a topic you care about, picked at random from
 - **Lesson:** a title, body text, and estimated reading time. It can also have practice problems and a quiz of up to 3 questions; both are optional.
 - **Practice problem:** an exercise that helps the learner apply a lesson, with a worked solution they can reveal. Not graded, and never enters review.
 - **Home:** the main page after sign-in. It holds the learner's unread lessons, at most 3 (a limit learners aren't told). The newest one is the "current lesson."
-- **Interest level:** how often a learner wants a topic. Off, or a level from 1 to 5. The level is the weight, so a topic at 5 comes up 5× as often as one at 1.
+- **Interest level:** how often a learner wants a topic: Off, Now and then, Regularly or Often. These weigh 1, 3 and 5, so an Often topic comes up 5× as often as a Now and then one. (Was 1 to 5 until Dec 13, 2026.)
 - **Freshness boost:** a topic's chance goes up 10% per day since it last came up, up to 2×.
 - **Review item:** a quiz question the learner missed, scheduled to come back. Wrong answers return sooner, right answers later and later.
 - **Milestone:** a moment worth congratulating, such as 10 lessons finished or a level reached in a topic.
@@ -227,7 +227,7 @@ If week 3 opens collapse, fix delivery and lesson quality before adding anything
 - **Lesson length:** no maximum. Every lesson shows its reading time.
 - **Quiz types:** multiple choice only for the MVP. It's simple to grade automatically. Typed answers can come later.
 - **Delivery:** one run a day for everyone at 8am Eastern (decided Nov 4, 2026). Learners can't choose a time in the MVP.
-- **Interest levels:** Off, or 1–5 with the level as the weight.
+- **Interest levels:** Off, Now and then (1), Regularly (3) or Often (5), with the number as the weight.
 - **Lesson levels:** three named stages, Beginner, Intermediate and Advanced, used for lessons and for a learner's standing in a topic (decided Nov 5, 2026). They replace numbered levels such as "Level 2 of 6".
 - **Sub-topics:** topics form a tree of any depth. Any topic can be picked. A topic's parent is its only prerequisite, and it's a warning, not a block.
 - **Review:** only missed questions enter review, up to 2 a day.
