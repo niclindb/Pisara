@@ -1,5 +1,5 @@
 import type { CurrentUser } from "@/lib/server/auth";
-import { NavLinks } from "./nav-links";
+import { MobileMenu, NavLinks } from "./nav-links";
 import { LinkButton, Wordmark } from "./ui";
 
 /** The learner's links, the same on every learner page and on Topics when signed in. */
@@ -37,17 +37,12 @@ export function TopBar({ user, links }: { user: CurrentUser | null; links: { hre
           <NavLinks links={links} />
         </nav>
         <div className="hidden md:block">{signOut}</div>
-        <details className="group ml-auto md:hidden">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-full border border-text px-5 font-semibold [&::-webkit-details-marker]:hidden">
-            Menu
-          </summary>
-          <div className="absolute inset-x-0 z-20 mt-3 border-b border-hairline bg-page px-4 pb-4 shadow-[0_12px_24px_-16px_rgb(22_25_28/0.35)]">
-            <nav aria-label="Main">
-              <NavLinks links={links} stacked />
-            </nav>
-            <div className="pt-2">{signOut}</div>
-          </div>
-        </details>
+        <MobileMenu>
+          <nav aria-label="Main">
+            <NavLinks links={links} stacked />
+          </nav>
+          <div className="pt-2">{signOut}</div>
+        </MobileMenu>
       </div>
     </header>
   );

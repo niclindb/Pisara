@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { ActionForm } from "@/components/action-form";
 import { MoveButtons } from "@/components/move-buttons";
 import { Field, PageTitle } from "@/components/ui";
@@ -17,10 +18,22 @@ import {
 } from "../../actions";
 import { requireAuthor } from "../../guard";
 import { STATUS_TEXT, StatusDot } from "../../lesson-status";
-import { levelWarnings } from "../../level-warnings";
+import { levelWarningSummary, levelWarnings } from "../../level-warnings";
 import { levelName } from "@/lib/rules/levels";
 
-export const metadata: Metadata = { title: "Topic" };
+type Props = { params: Promise<{ id: string }> };
+
+// Shared by the tab title and the page, so the tree loads once per request.
+const loadTree = cache(async () => {
+  const user = await requireAuthor();
+  return { user, tree: await loadContentTree(db(), user.id) };
+});
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const { tree } = await loadTree();
+  return { title: tree.topics.find((t) => t.id === id)?.name ?? "Topic" };
+}
 
 
 /** Every place this topic could move to: any category, or any topic that isn't itself or below it. */
@@ -71,8 +84,8 @@ function AuthorPathLine({ topicId, topicName, lessons, goal }: { topicId: string
           <li key={l.id} className="relative pb-6 pl-12">
             <Rail inbound={i > 0 ? joined(i - 1) : null} outbound={i < rows - 1 ? joined(i) : null} />
             <StatusDot status={l.status} className="absolute left-[14px] top-[6.5px]" />
-            <div className="flex items-start gap-3">
-              <div className="min-w-0 flex-1 leading-snug">
+            <div className="group/row flex flex-wrap items-start gap-x-4 gap-y-2">
+              <div className="min-w-0 flex-1 basis-64 leading-snug">
                 <Link
                   href={`/author/lessons/${l.id}`}
                   className={`font-semibold underline-offset-4 hover:text-accent hover:underline ${l.status === "unpublished" ? "text-text-muted" : ""}`}
@@ -114,6 +127,13 @@ function AuthorPathLine({ topicId, topicName, lessons, goal }: { topicId: string
   );
 }
 
+/** One line above the path when any lesson steps back a level, so it's seen before scrolling. */
+function LevelSummary({ lessons }: { lessons: LessonRow[] }) {
+  const summary = levelWarningSummary(lessons);
+  if (!summary) return null;
+  return <p className="mb-6 rounded-[10px] bg-accent-fill px-4 py-3 text-[15px] text-accent-fill-text">{summary}</p>;
+}
+
 /** The line through one row, as in path-line.tsx: ink between published lessons, hairline elsewhere. */
 function Rail({ inbound, outbound }: { inbound: boolean | null; outbound: boolean | null }) {
   const center = 12;
@@ -125,10 +145,9 @@ function Rail({ inbound, outbound }: { inbound: boolean | null; outbound: boolea
   );
 }
 
-export default async function TopicEditor({ params }: { params: Promise<{ id: string }> }) {
+export default async function TopicEditor({ params }: Props) {
   const { id } = await params;
-  const user = await requireAuthor();
-  const tree = await loadContentTree(db(), user.id);
+  const { user, tree } = await loadTree();
   const topic = tree.topics.find((t) => t.id === id);
   if (!topic) notFound();
   const lessons = await loadTopicLessons(db(), user.id, id);
@@ -170,6 +189,7 @@ export default async function TopicEditor({ params }: { params: Promise<{ id: st
             Learners get these in order. The first published lesson is the free preview. Solid dots are published, hollow ink dots are drafts, gray
             dots are unpublished.
           </p>
+          {lessons.length > 0 && <LevelSummary lessons={lessons} />}
           {lessons.length ? (
             <AuthorPathLine topicId={id} topicName={topic.name} lessons={lessons} goal={topic.goal} />
           ) : (
@@ -209,11 +229,11 @@ export default async function TopicEditor({ params }: { params: Promise<{ id: st
             {children.length ? (
               <ul className="divide-y divide-hairline border-y border-hairline">
                 {children.map((c, i) => (
-                  <li key={c.id} className="flex items-center gap-3 py-3">
-                    <MoveButtons ids={childIds} index={i} label={c.name} reorder={reorderTopicsAction.bind(null, `topic:${id}`)} />
-                    <Link href={`/author/topics/${c.id}`} className="min-w-0 font-semibold underline-offset-4 hover:text-accent hover:underline">
+                  <li key={c.id} className="group/row flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+                    <Link href={`/author/topics/${c.id}`} className="min-w-0 flex-1 basis-40 font-semibold underline-offset-4 hover:text-accent hover:underline">
                       {c.name}
                     </Link>
+                    <MoveButtons ids={childIds} index={i} label={c.name} reorder={reorderTopicsAction.bind(null, `topic:${id}`)} />
                   </li>
                 ))}
               </ul>

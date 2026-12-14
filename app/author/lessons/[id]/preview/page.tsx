@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LessonArticle, LessonPageFrame, PracticeProblems } from "@/components/lesson-view";
@@ -7,12 +8,22 @@ import { loadContentTree, loadLessonForEditing } from "@/lib/jobs/author";
 import { db } from "@/lib/server/db";
 import { requireAuthor } from "../../../guard";
 
-export const metadata: Metadata = { title: "Preview lesson" };
+type Props = { params: Promise<{ id: string }> };
 
-export default async function LessonPreview({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+// Shared by the tab title and the page, so the lesson loads once per request.
+const loadLesson = cache(async (id: string) => {
   const user = await requireAuthor();
-  const lesson = await loadLessonForEditing(db(), user.id, id).catch(() => null);
+  return { user, lesson: await loadLessonForEditing(db(), user.id, id).catch(() => null) };
+});
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { lesson } = await loadLesson((await params).id);
+  return { title: lesson ? `Preview: ${lesson.title || "Untitled"}` : "Preview lesson" };
+}
+
+export default async function LessonPreview({ params }: Props) {
+  const { id } = await params;
+  const { user, lesson } = await loadLesson(id);
   if (!lesson) notFound();
   const tree = await loadContentTree(db(), user.id);
   const topicName = tree.topics.find((t) => t.id === lesson.topicId)?.name ?? "";

@@ -94,7 +94,7 @@ export function ErrorList({ problems }: { problems: string[] }) {
  */
 export function Wordmark({ href = "/" }: { href?: string }) {
   return (
-    <Link href={href} className="inline-flex items-center py-1">
+    <Link href={href} className="inline-flex min-h-11 items-center">
       <span className="sr-only">Pisara home</span>
       <span
         aria-hidden

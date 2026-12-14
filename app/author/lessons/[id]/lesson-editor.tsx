@@ -80,6 +80,8 @@ export function LessonEditor({ lesson, topicName }: { lesson: LessonForEditing; 
 
   return (
     <div className="space-y-10">
+      {/* The title field looks like the heading, so the page's h1 is for screen readers. */}
+      <h1 className="sr-only">Edit lesson: {lesson.title || "Untitled"}</h1>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <p className="text-[15px]">
           <Link href={`/author/topics/${lesson.topicId}`} className="underline underline-offset-4 hover:text-accent">
@@ -115,7 +117,7 @@ export function LessonEditor({ lesson, topicName }: { lesson: LessonForEditing; 
             <legend className={label}>Reading time</legend>
             <div className="mt-1 flex flex-wrap items-center gap-3">
               <label className="inline-flex min-h-11 items-center gap-2">
-                <input type="checkbox" checked={autoMinutes} onChange={(e) => change(setAutoMinutes)(e.target.checked)} className="h-5 w-5" />
+                <input type="checkbox" checked={autoMinutes} onChange={(e) => change(setAutoMinutes)(e.target.checked)} className="size-5 shrink-0 accent-text" />
                 Estimate ({estimated} min)
               </label>
               {!autoMinutes && (
@@ -232,20 +234,20 @@ export function LessonEditor({ lesson, topicName }: { lesson: LessonForEditing; 
                             name={`correct-${q.key}`}
                             checked={q.correctIndex === j}
                             onChange={() => updateQ(q.key, { correctIndex: j })}
-                            aria-label={`Choice ${j + 1} is the right answer`}
+                            aria-label={`Choice ${j + 1} is the right answer to question ${i + 1}`}
                             className="radio"
                           />
                           <input
                             className={`${input} mt-0!`}
                             value={o}
-                            aria-label={`Choice ${j + 1}`}
+                            aria-label={`Question ${i + 1}, choice ${j + 1}`}
                             onChange={(e) => updateQ(q.key, { options: q.options.map((x, k) => (k === j ? e.target.value : x)) })}
                           />
                           {q.options.length > 2 && (
                             <Button
                               type="button"
                               variant="quiet"
-                              aria-label={`Remove choice ${j + 1}`}
+                              aria-label={`Remove choice ${j + 1} from question ${i + 1}`}
                               onClick={() =>
                                 updateQ(q.key, {
                                   options: q.options.filter((_, k) => k !== j),
@@ -267,8 +269,14 @@ export function LessonEditor({ lesson, topicName }: { lesson: LessonForEditing; 
                   </fieldset>
                   <label className="block">
                     <span className={label}>Explanation</span>
-                    <span className="block text-[15px] text-text-muted">One line, shown after answering.</span>
-                    <input className={input} value={q.explanation ?? ""} onChange={(e) => updateQ(q.key, { explanation: e.target.value })} />
+                    <span className="block text-[15px] text-text-muted">A sentence or two, shown after answering.</span>
+                    {/* Grows with the text where field-sizing is supported; 2 rows otherwise. */}
+                    <textarea
+                      rows={2}
+                      className={`${input} max-h-[16lh] resize-y [field-sizing:content]`}
+                      value={q.explanation ?? ""}
+                      onChange={(e) => updateQ(q.key, { explanation: e.target.value })}
+                    />
                   </label>
                   <Button type="button" variant="quiet" onClick={() => change(setQuestions)(questions.filter((x) => x.key !== q.key))}>
                     Remove question {i + 1}
