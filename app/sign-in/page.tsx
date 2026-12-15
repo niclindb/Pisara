@@ -22,10 +22,10 @@ export default async function SignInPage({ searchParams }: Params) {
   if (user) redirect(afterSignIn(user, next));
   return (
     <>
-      <header className="mx-auto w-full max-w-md px-4 pt-6">
+      <header className="mx-auto w-full max-w-5xl px-4 py-3 sm:px-6">
         <Wordmark />
       </header>
-      <main id="main" className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12">
+      <main id="main" className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 py-12 sm:px-6 [&>*]:max-w-md">
         {isNew && (
           <div className="mb-10">
             <StepsLine at={0} />

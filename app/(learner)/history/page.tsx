@@ -21,7 +21,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
   const year = new Date().getUTCFullYear();
   const withProgress = choices.topics.filter((t) => (t.progress?.read ?? 0) > 0);
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <PageTitle note="Every lesson you've read, newest first.">History</PageTitle>
       {withProgress.length > 1 && (
         <form method="get" className="mb-8 flex flex-wrap items-end gap-3">
@@ -60,7 +60,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
                 <span className={`absolute left-[14px] top-[6.5px] size-[13px] rounded-full ${l.readOn ? "bg-text" : "border-[3px] border-bright bg-page"}`} />
               </span>
               <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                <Link href={`/lessons/${l.lessonId}`} className="leading-snug underline-offset-4 hover:text-accent hover:underline">
+                <Link href={`/lessons/${l.lessonId}`} className="leading-snug underline decoration-1 underline-offset-4 hover:text-accent hover:no-underline">
                   {l.title}
                 </Link>
                 {l.quiz && <span className="text-[14px] text-text-muted">Quiz {l.quiz.correct} of {l.quiz.total}</span>}

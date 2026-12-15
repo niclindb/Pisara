@@ -32,9 +32,8 @@ function TopicTree({ topics, parent, all }: { topics: AuthorTopic[]; parent: { c
         const children = all.filter((c) => c.parentId === t.id);
         return (
           <li key={t.id} className={children.length ? "pt-4" : "py-4"}>
-            <div className="flex items-start gap-3 sm:gap-4">
-              <MoveButtons ids={ids} index={i} label={t.name} reorder={reorderTopicsAction.bind(null, place)} />
-              <div className="min-w-0 flex-1 pt-0.5">
+            <div className="group/row flex flex-wrap items-start gap-x-4 gap-y-2">
+              <div className="min-w-0 flex-1 basis-64 pt-0.5">
                 <Link href={`/author/topics/${t.id}`} className="font-semibold leading-snug underline-offset-4 hover:text-accent hover:underline">
                   {t.name}
                 </Link>
@@ -45,9 +44,10 @@ function TopicTree({ topics, parent, all }: { topics: AuthorTopic[]; parent: { c
                   {t.pickable ? <span className="text-text">Learners can pick it</span> : <span>Hidden until a lesson is published</span>}
                 </p>
               </div>
+              <MoveButtons ids={ids} index={i} label={t.name} reorder={reorderTopicsAction.bind(null, place)} />
             </div>
             {children.length > 0 && (
-              <div className="mt-4 pl-6 sm:pl-[108px]">
+              <div className="mt-4 pl-6 sm:pl-8">
                 <TopicTree topics={children} parent={{ parentId: t.id }} all={all} />
               </div>
             )}
@@ -169,7 +169,7 @@ export default async function AuthorHome() {
   const categoryIds = tree.categories.map((c) => c.id);
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       <PageTitle note="Each category holds topics, and each topic holds a path of lessons. Learners see a topic once a lesson in it is published.">
         Categories and topics
       </PageTitle>
@@ -179,11 +179,11 @@ export default async function AuthorHome() {
           const top = tree.topics.filter((t) => t.categoryId === c.id);
           return (
             <section key={c.id} aria-labelledby={`cat-${c.id}`}>
-              <div className="mb-4 flex items-center gap-3 sm:gap-4">
-                <MoveButtons ids={categoryIds} index={i} label={c.name} reorder={reorderCategoriesAction} />
-                <h2 id={`cat-${c.id}`} className="min-w-0 flex-1 text-[24px] font-light tracking-[-0.01em]">
+              <div className="group/row mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <h2 id={`cat-${c.id}`} className="min-w-0 flex-1 basis-64 text-[24px] font-light tracking-[-0.01em]">
                   {c.name}
                 </h2>
+                <MoveButtons ids={categoryIds} index={i} label={c.name} reorder={reorderCategoriesAction} />
               </div>
               {top.length ? (
                 <TopicTree topics={top} parent={{ categoryId: c.id }} all={tree.topics} />
@@ -224,7 +224,7 @@ export default async function AuthorHome() {
           );
         })}
         <section aria-label="Add a category" className="border-t border-hairline pt-8">
-          <ActionForm action={createCategoryAction} submit="Add category" className="max-w-sm space-y-3">
+          <ActionForm action={createCategoryAction} submit="Add category" variant="secondary" className="max-w-sm space-y-3">
             <Field label="New category">{(p) => <input {...p} name="name" required placeholder="e.g. Science" />}</Field>
           </ActionForm>
         </section>

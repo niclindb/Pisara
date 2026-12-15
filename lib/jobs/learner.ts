@@ -33,6 +33,8 @@ export type HomeState =
 
 export interface HomeView {
   displayName: string | null;
+  /** The learner's IANA time zone, for saying when the next lesson arrives. */
+  timeZone: string;
   state: HomeState;
   /** Newest first; the first one is the current lesson. At most 3. */
   waiting: LessonCard[];
@@ -91,6 +93,7 @@ export async function loadHome(sql: Sql, userId: string, now: Date): Promise<Hom
         : "caught_up";
   return {
     displayName: p.display_name,
+    timeZone: p.time_zone,
     state,
     waiting: unread.map((r) => ({
       lessonId: r.lesson_id,

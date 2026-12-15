@@ -29,6 +29,7 @@ export function ActionForm({
   children?: ReactNode;
 }) {
   const [state, run, pending] = useActionState(action, null);
+  const message = state?.ok && state.message ? state.message : "";
   return (
     <form
       action={run}
@@ -42,8 +43,9 @@ export function ActionForm({
         <Button variant={variant} disabled={pending} aria-label={pending ? undefined : submitLabel}>
           {pending ? pendingLabel : submit}
         </Button>
-        <p role="status" className="text-[15px] text-success">
-          {state?.ok && state.message ? state.message : ""}
+        {/* Always present so screen readers hear the message; out of the flow while empty, so it adds no gap. */}
+        <p role="status" className={message ? "text-[15px] text-success" : "sr-only"}>
+          {message}
         </p>
       </div>
       {state && !state.ok && (

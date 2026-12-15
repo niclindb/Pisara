@@ -4,13 +4,14 @@ import { PathLine } from "@/components/path-line";
 import { LinkButton, Wordmark } from "@/components/ui";
 import { loadTopicPath, type PathStop, type TopicPath } from "@/lib/jobs/path";
 import { loadTopicChoices, type TopicChoiceView } from "@/lib/jobs/topics";
+import { plural } from "@/lib/rules/words";
 import { afterSignIn, currentUser } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { SignInForm } from "./sign-in/sign-in-form";
 
 const STEPS = [
-  { title: "Pick your topics", text: "Turn on the topics you're curious about, and choose which come up more often." },
-  { title: "Get one lesson a day", text: "A short lesson arrives each morning at 8am Eastern, by email and on Home. Each takes a few minutes." },
+  { title: "Pick your topics", text: "Turn on the topics you’re curious about, and choose which come up more often." },
+  { title: "Get one lesson a day", text: "A short lesson arrives each day, by email and on Home. Each takes a few minutes." },
   { title: "Check what you learned", text: "A quick quiz follows each lesson, and Progress shows how far along each topic you are." },
 ];
 
@@ -69,9 +70,9 @@ export default async function Landing() {
               <LinkButton href="/sign-in?start=1" className="px-7">
                 Start free
               </LinkButton>
-              <Link href="/explore" className="flex min-h-11 items-center underline underline-offset-4 hover:text-accent hover:no-underline">
-                Browse topics
-              </Link>
+              <a href="#try" className="flex min-h-11 items-center underline underline-offset-4 hover:text-accent hover:no-underline">
+                Try a lesson first
+              </a>
             </p>
           </div>
 
@@ -129,7 +130,7 @@ export default async function Landing() {
         </section>
 
         {topics.length > 0 && (
-          <section aria-labelledby="topics-heading" className="border-t border-hairline py-14 sm:py-20">
+          <section id="try" aria-labelledby="topics-heading" className="scroll-mt-6 border-t border-hairline py-14 sm:py-20">
             <h2 id="topics-heading" className="text-[28px] font-light tracking-[-0.02em] sm:text-[34px]">
               Try a lesson first
             </h2>
@@ -141,19 +142,21 @@ export default async function Landing() {
               {topics.map((t) => (
                 <li key={t.id} className="border-t border-hairline py-5">
                   <Link
-                    href={`/explore/${t.id}`}
-                    className="text-[19px] font-semibold leading-snug underline-offset-4 hover:text-accent hover:underline"
+                    href={`/explore/${t.id}/preview`}
+                    className="text-[19px] font-semibold leading-snug underline decoration-1 underline-offset-4 hover:text-accent hover:no-underline"
                   >
                     {t.name}
                   </Link>
-                  {t.goal && <p className="mt-1 leading-snug">{t.goal}</p>}
-                  <p className="mt-1 text-[15px] text-text-muted">{t.lessonCount} lessons</p>
+                  <p className="mt-1 leading-snug">{about(t) ?? `A short path of ${plural(t.lessonCount, "lesson")}.`}</p>
+                  <p className="mt-1 text-[15px] text-text-muted">
+                    {about(t) ? `First lesson free · ${plural(t.lessonCount, "lesson")}` : "First lesson free"}
+                  </p>
                 </li>
               ))}
             </ul>
             <p className="mt-6">
               <Link href="/explore" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-accent hover:no-underline">
-                See every topic
+                All topics
               </Link>
             </p>
           </section>
@@ -162,10 +165,10 @@ export default async function Landing() {
         <section aria-labelledby="signup-heading" className="grid gap-x-16 gap-y-6 border-t border-hairline py-14 sm:py-20 md:grid-cols-[1.15fr_1fr]">
           <div>
             <h2 id="signup-heading" className="text-[28px] font-light tracking-[-0.02em] sm:text-[34px]">
-              Start free
+              Sign up
             </h2>
             <p className="mt-3 max-w-[40ch] text-text-muted">
-              We&rsquo;ll email you a link to sign in. Free, with no password.
+              It&rsquo;s free, with no password: we&rsquo;ll email you a link to sign in.
             </p>
           </div>
           <div className="max-w-md">
@@ -175,6 +178,12 @@ export default async function Landing() {
       </main>
     </>
   );
+}
+
+/** A line about a topic for the list: its goal, else its description's first sentence. */
+function about(t: TopicChoiceView): string | null {
+  const first = t.description.replace(/[*_#`>]/g, "").trim().split(/(?<=[.!?])\s/)[0];
+  return t.goal || first || null;
 }
 
 /**

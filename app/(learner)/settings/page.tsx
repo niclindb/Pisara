@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
+import { TimeZoneField } from "@/components/time-zone-field";
 import { Field, PageTitle } from "@/components/ui";
 import { loadSettings } from "@/lib/jobs/settings";
 import { addDays, formatDate } from "@/lib/rules/dates";
 import { DISPLAY_NAME_MAX } from "@/lib/rules/onboarding";
-import { MAX_PAUSE_DAYS } from "@/lib/rules/settings";
+import { timeZoneOptions } from "@/lib/rules/time-zones";
 import { db } from "@/lib/server/db";
 import { deleteAccountAction, pauseAction, resumeAction, saveSettingsAction } from "../actions";
 import { requireLearner } from "../guard";
+import { PauseFields } from "./pause-fields";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -18,12 +21,28 @@ export default async function SettingsPage() {
   const user = await requireLearner();
   const s = await loadSettings(db(), user.id, new Date());
   if (!s) return null;
-  const zones = Intl.supportedValuesOf("timeZone");
-  if (!zones.includes(s.timeZone)) zones.unshift(s.timeZone);
+  const ids = Intl.supportedValuesOf("timeZone");
+  if (!ids.includes(s.timeZone)) ids.unshift(s.timeZone);
+  const zones = timeZoneOptions(ids, new Date());
   const year = Number(s.today.slice(0, 4));
   return (
     <div className="max-w-2xl">
-      <PageTitle>Settings</PageTitle>
+      <PageTitle
+        note={
+          <>
+            Choose your topics on{" "}
+            <Link href="/explore" className="text-text underline underline-offset-4 hover:text-accent hover:no-underline">
+              Topics
+            </Link>
+            .{" "}
+            <Link href="/how-it-works" className="text-text underline underline-offset-4 hover:text-accent hover:no-underline">
+              How Pisara picks your lesson
+            </Link>
+          </>
+        }
+      >
+        Settings
+      </PageTitle>
 
       <section aria-labelledby="you-heading" className="border-t border-hairline pt-8">
         <h2 id="you-heading" className="mb-6 text-[22px] font-semibold">
@@ -37,17 +56,7 @@ export default async function SettingsPage() {
           <Field label="Your name (optional)" hint="Only used to greet you. Nobody else sees it.">
             {(p) => <input {...p} name="displayName" autoComplete="given-name" maxLength={DISPLAY_NAME_MAX} defaultValue={s.displayName ?? ""} />}
           </Field>
-          <Field label="Time zone" hint="Lessons arrive at 8am Eastern. Your time zone decides what counts as today.">
-            {(p) => (
-              <select {...p} name="timeZone" defaultValue={s.timeZone}>
-                {zones.map((z) => (
-                  <option key={z} value={z}>
-                    {z.replaceAll("_", " ")}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Field>
+          <TimeZoneField options={zones} defaultValue={s.timeZone} />
           <Field label="Weekly recap day" hint="A few questions on the week's lessons, on Home.">
             {(p) => (
               <select {...p} name="weeklyRecapDay" defaultValue={String(s.weeklyRecapDay)}>
@@ -84,9 +93,7 @@ export default async function SettingsPage() {
           <>
             <p className="mb-6 text-text-muted">Going away? No lessons arrive while paused, and your progress stays.</p>
             <ActionForm action={pauseAction} submit="Pause" variant="secondary" className="space-y-5">
-              <Field label="Last day with no lessons">
-                {(p) => <input {...p} type="date" name="pausedUntil" min={s.today} max={addDays(s.today, MAX_PAUSE_DAYS)} required />}
-              </Field>
+              <PauseFields today={s.today} />
             </ActionForm>
           </>
         )}

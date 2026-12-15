@@ -1,4 +1,4 @@
-// Why "Check answers" is greyed out: it stays off until every question,
+// The hint shown when "Check answers" is pressed before every question,
 // review questions included, has a pick. Says which ones are still open.
 
 function list(nums: number[]): string {

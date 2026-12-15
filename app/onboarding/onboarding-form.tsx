@@ -2,11 +2,14 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { InterestControl } from "@/components/interest-control";
-import { CategoryHeading, TopicTreeList } from "@/components/topic-tree";
+import { TimeZoneField } from "@/components/time-zone-field";
+import { CategoryHeading, PARTS_NOTE, TopicTreeList } from "@/components/topic-tree";
 import { Button, ErrorList, Field } from "@/components/ui";
 import type { TopicChoices } from "@/lib/jobs/topics";
 import { MANY_TOPICS } from "@/lib/rules/constants";
 import { DEFAULT_INTEREST, DISPLAY_NAME_MAX } from "@/lib/rules/onboarding";
+import type { TimeZoneOption } from "@/lib/rules/time-zones";
+import { plural } from "@/lib/rules/words";
 import { finishOnboardingAction } from "./actions";
 
 export function OnboardingForm({
@@ -15,7 +18,7 @@ export function OnboardingForm({
   startWith = null,
 }: {
   choices: TopicChoices;
-  zones: string[];
+  zones: TimeZoneOption[];
   /** A topic to start turned on: the one they signed up from. */
   startWith?: string | null;
 }) {
@@ -32,7 +35,7 @@ export function OnboardingForm({
   // Detect the time zone in the browser; the server can't know it.
   useEffect(() => {
     const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (detected && zones.includes(detected)) setTimeZone(detected);
+    if (detected && zones.some((z) => z.value === detected)) setTimeZone(detected);
   }, [zones]);
 
   const onCount = Object.values(interest).filter((v) => v > 0).length;
@@ -81,15 +84,16 @@ export function OnboardingForm({
                 </CategoryHeading>
                 <TopicTreeList
                   topics={topics}
-                  renderTopic={(t) => {
+                  renderTopic={(t, parent) => {
                     const on = (interest[t.id] ?? 0) > 0;
                     return (
                       <>
                         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
                           <div className="min-w-0 flex-1 basis-64">
                             <p className="text-[20px] font-semibold">{t.name}</p>
+                            {parent && <p className="text-[15px] text-text-muted">Builds on {parent.name}</p>}
                             {t.goal && <p className="mt-1 text-text-muted">{t.goal}</p>}
-                            {t.pickable && <p className="mt-1 text-[15px] text-text-muted">{t.lessonCount} lessons</p>}
+                            {t.pickable && <p className="mt-1 text-[15px] text-text-muted">{plural(t.lessonCount, "lesson")}</p>}
                           </div>
                           {t.pickable ? (
                             <InterestControl
@@ -103,7 +107,7 @@ export function OnboardingForm({
                               }}
                             />
                           ) : (
-                            <p className="text-[15px] text-text-muted">Pick a part below</p>
+                            <p className="text-[15px] text-text-muted">{PARTS_NOTE}</p>
                           )}
                         </div>
                         {on && t.prerequisiteNote && <p className="mt-2 text-[15px] text-text-muted">{t.prerequisiteNote}</p>}
@@ -119,7 +123,7 @@ export function OnboardingForm({
           {onCount > MANY_TOPICS
             ? `You have ${onCount} topics on, so each one will come up less often.`
             : onCount > 0
-              ? `${onCount} ${onCount === 1 ? "topic" : "topics"} on.`
+              ? `${plural(onCount, "topic")} on.`
               : ""}
         </p>
       </section>
@@ -140,17 +144,7 @@ export function OnboardingForm({
             />
           )}
         </Field>
-        <Field label="Time zone" hint="Found from your device. Lessons arrive at 8am Eastern, and this decides what counts as today for you.">
-          {(p) => (
-            <select {...p} name="timeZone" value={timeZone} onChange={(e) => setTimeZone(e.target.value)}>
-              {zones.map((z) => (
-                <option key={z} value={z}>
-                  {z.replaceAll("_", " ")}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
+        <TimeZoneField options={zones} value={timeZone} onChange={setTimeZone} disabled={pending} lead="Found from your device." />
       </section>
 
       <div className="space-y-4 border-t border-hairline pt-8">

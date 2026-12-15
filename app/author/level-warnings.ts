@@ -18,3 +18,18 @@ export function levelWarnings(lessons: Pick<LessonRow, "id" | "level" | "status"
   }
   return out;
 }
+
+/**
+ * One sentence for the top of the path when any lesson steps back a level,
+ * naming the lessons by their number: "3 lessons step down a level (10, 12
+ * and 14). Readers see stages go backwards."
+ */
+export function levelWarningSummary(lessons: Pick<LessonRow, "id" | "level" | "status">[]): string | null {
+  const warnings = levelWarnings(lessons);
+  if (!warnings.size) return null;
+  const numbers = lessons.flatMap((l, i) => (warnings.has(l.id) ? [String(i + 1)] : []));
+  const list = numbers.length === 1 ? numbers[0]! : `${numbers.slice(0, -1).join(", ")} and ${numbers.at(-1)}`;
+  return numbers.length === 1
+    ? `Lesson ${list} steps down a level. Readers see stages go backwards.`
+    : `${numbers.length} lessons step down a level (${list}). Readers see stages go backwards.`;
+}

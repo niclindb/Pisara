@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { StepsLine } from "@/components/steps-line";
 import { Wordmark } from "@/components/ui";
 import { loadTopicChoices } from "@/lib/jobs/topics";
+import { timeZoneOptions } from "@/lib/rules/time-zones";
 import { currentUser } from "@/lib/server/auth";
 import { db } from "@/lib/server/db";
 import { paths } from "@/lib/server/paths";
@@ -17,14 +18,14 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   if (!user) redirect(paths.signIn);
   if (user.onboarded) redirect(paths.home);
   const choices = await loadTopicChoices(db(), user.id);
-  const zones = Intl.supportedValuesOf("timeZone");
+  const zones = timeZoneOptions(Intl.supportedValuesOf("timeZone"), new Date());
   // From a topic's "Sign up": that topic starts turned on, if it can be.
   const { topic } = await searchParams;
   const startWith = choices.topics.find((t) => t.id === topic && t.pickable) ?? null;
   return (
     <>
       <header className="border-b border-hairline bg-page">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Wordmark href="/" />
           {/* The wordmark leads back here until onboarding is done, so this is the way out. */}
           <form action="/auth/sign-out" method="post">
@@ -32,7 +33,8 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
           </form>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+        <div className="max-w-3xl">
         <div className="mb-10 max-w-md">
           <StepsLine at={1} />
         </div>
@@ -47,6 +49,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
           </p>
         )}
         <OnboardingForm choices={choices} zones={zones} startWith={startWith?.id ?? null} />
+        </div>
       </main>
     </>
   );

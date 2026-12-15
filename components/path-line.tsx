@@ -27,6 +27,8 @@ export function PathLine({
   year,
   label,
   quietFocus = false,
+  plainFocus = false,
+  focusCurrent = "step",
 }: {
   path: TopicPath;
   /** The stop drawn large. With none, every stop is shown. */
@@ -42,6 +44,10 @@ export function PathLine({
   label: string;
   /** Draw the large stop in ink, not the accent: for a stop that isn't ready to read yet. */
   quietFocus?: boolean;
+  /** Center the window on the focus stop but draw it at normal size, for a line the learner hasn't started. */
+  plainFocus?: boolean;
+  /** How the focus stop is announced: where the learner is ("step"), or the lesson on screen ("page"). */
+  focusCurrent?: "step" | "page";
 }) {
   const { stops } = path;
   const at = focusId ? stops.findIndex((s) => s.lessonId === focusId) : -1;
@@ -70,13 +76,13 @@ export function PathLine({
       {rows.map((row, i) => {
         const inbound = i > 0 ? row.reached : null;
         const outbound = i < rows.length - 1 ? rows[i + 1]!.reached : null;
-        const big = row.kind === "stop" && row.focus;
+        const big = row.kind === "stop" && row.focus && !plainFocus;
         const key = row.kind === "stop" ? row.stop.lessonId : `${row.kind}-${i}`;
         return (
           <li key={key} className={`relative pl-12 ${big ? "pt-1 pb-8" : "pb-5"} ${row.kind === "gap" ? "pb-6" : ""}`}>
             <Rail inbound={inbound} outbound={outbound} center={big ? 22 : 12} dashed={row.kind === "gap"} />
-            <Marker row={row} quiet={quietFocus} />
-            <RowBody row={row} focus={focus} links={links} year={year} />
+            <Marker row={row} quiet={quietFocus} plain={plainFocus} />
+            <RowBody row={row} focus={focus} links={links} year={year} current={focusCurrent} />
           </li>
         );
       })}
@@ -98,14 +104,14 @@ function Rail({ inbound, outbound, center, dashed }: { inbound: boolean | null; 
   );
 }
 
-function Marker({ row, quiet }: { row: Row; quiet: boolean }) {
+function Marker({ row, quiet, plain }: { row: Row; quiet: boolean; plain: boolean }) {
   if (row.kind === "gap") return null;
   if (row.kind === "goal") {
     return (
       <span aria-hidden className={`absolute left-[12px] top-[5px] size-[17px] rounded-[3px] border-[3px] bg-page ${row.reached ? "border-text bg-text" : "border-border"}`} />
     );
   }
-  if (row.focus) {
+  if (row.focus && !plain) {
     return (
       <span aria-hidden className={`absolute left-[6.5px] top-[9px] size-7 rounded-full border-[5px] bg-page ${quiet ? "border-text" : "border-bright"}`}>
         {!quiet && <span className="absolute inset-[3px] rounded-full bg-accent-fill" />}
@@ -122,7 +128,7 @@ function Marker({ row, quiet }: { row: Row; quiet: boolean }) {
   return <span aria-hidden className={`absolute rounded-full ${look}`} />;
 }
 
-function RowBody({ row, focus, links, year }: { row: Row; focus: ReactNode; links: boolean; year: number }) {
+function RowBody({ row, focus, links, year, current }: { row: Row; focus: ReactNode; links: boolean; year: number; current: "step" | "page" }) {
   if (row.kind === "gap") {
     return (
       <p className="text-[15px] text-text-muted">
@@ -141,7 +147,7 @@ function RowBody({ row, focus, links, year }: { row: Row; focus: ReactNode; link
   const { stop } = row;
   if (row.focus) {
     return (
-      <div aria-current="step">{focus}</div>
+      <div aria-current={current}>{focus}</div>
     );
   }
   const meta = [
@@ -153,7 +159,7 @@ function RowBody({ row, focus, links, year }: { row: Row; focus: ReactNode; link
   return (
     <div className="leading-snug">
       {open ? (
-        <Link href={`/lessons/${stop.lessonId}`} className="underline-offset-4 hover:text-accent hover:underline">
+        <Link href={`/lessons/${stop.lessonId}`} className={stopLink}>
           {stop.title}
         </Link>
       ) : (
@@ -162,7 +168,15 @@ function RowBody({ row, focus, links, year }: { row: Row; focus: ReactNode; link
           {stop.state === "ahead" && <span className="sr-only"> (not open yet)</span>}
         </span>
       )}
-      {meta.length > 0 && <span className="block text-[14px] text-text-muted">{meta.join(" · ")}</span>}
+      {meta.length > 0 && <span className="block text-[15px] text-text-muted">{meta.join(" · ")}</span>}
     </div>
   );
 }
+
+/**
+ * A stop title that opens its lesson: ink and underlined like every link, and
+ * its hit area reaches 10px above and below the 24px line (44px in all)
+ * without moving anything.
+ */
+export const stopLink =
+  "relative underline decoration-1 underline-offset-4 hover:text-accent hover:no-underline before:absolute before:inset-x-0 before:-inset-y-[10px] before:content-['']";

@@ -63,5 +63,5 @@ export function PracticeProblems({ problems }: { problems: { id: string; prompt:
 }
 
 export function LessonPageFrame({ children }: { children: ReactNode }) {
-  return <div className="mx-auto max-w-[44rem]">{children}</div>;
+  return <div className="max-w-[44rem]">{children}</div>;
 }

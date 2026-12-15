@@ -4,7 +4,7 @@ import { PublicShell } from "@/components/public-shell";
 export default function LegalLayout({ children }: { children: React.ReactNode }) {
   return (
     <PublicShell>
-      <article className="mx-auto max-w-[65ch] pt-4 pb-12 sm:pt-8">{children}</article>
+      <article className="max-w-[65ch] pt-4 pb-12 sm:pt-8">{children}</article>
     </PublicShell>
   );
 }

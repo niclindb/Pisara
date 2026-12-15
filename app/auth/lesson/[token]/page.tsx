@@ -21,7 +21,7 @@ export default async function LessonLinkPage({ params }: { params: Promise<{ tok
   const user = await currentUser();
   if (user?.id === link.userId) redirect(`/lessons/${link.lessonId}`);
   return (
-    <main id="main" className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12">
+    <main id="main" className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 py-12 sm:px-6 [&>*]:max-w-md">
       <div className="mb-8 text-center">
         <Wordmark />
       </div>
