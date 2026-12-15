@@ -53,6 +53,10 @@ test("onboarding works from the keyboard", async ({ page, context }) => {
 test("a lesson quiz works from the keyboard", async ({ page, context }) => {
   await signInAs(context, "learner");
   await page.goto(`/lessons/${IDS.lessons[1]}`);
+  // Wait for the quiz's code to load. Before React hydrates, a radio still
+  // checks natively but "Check answers" has no click handler yet, and a cold
+  // CI dev server can take many seconds to compile the page's client code.
+  await page.waitForLoadState("networkidle");
   await tabTo(page, /Gravity/);
   await page.keyboard.press("Space");
   await tabTo(page, /Check answers/);
