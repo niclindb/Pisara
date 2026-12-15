@@ -36,7 +36,7 @@ export default async function TopicsPage() {
   const on = choices.topics.filter((t) => t.interest > 0);
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       <PageTitle>Topics</PageTitle>
       <div className="-mt-4 mb-10 max-w-[62ch] space-y-2 text-text-muted">
         {signedIn ? (
@@ -138,7 +138,7 @@ function TopicRow({
           {waiting ? (
             <Link
               href={`/lessons/${waiting.lessonId}`}
-              className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-accent hover:no-underline"
+              className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-accent hover:no-underline"
             >
               Read {waiting.title}
             </Link>

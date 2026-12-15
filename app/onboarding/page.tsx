@@ -25,7 +25,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   return (
     <>
       <header className="border-b border-hairline bg-page">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Wordmark href="/" />
           {/* The wordmark leads back here until onboarding is done, so this is the way out. */}
           <form action="/auth/sign-out" method="post">
@@ -33,7 +33,8 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
           </form>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+      <main id="main" className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+        <div className="max-w-3xl">
         <div className="mb-10 max-w-md">
           <StepsLine at={1} />
         </div>
@@ -48,6 +49,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
           </p>
         )}
         <OnboardingForm choices={choices} zones={zones} startWith={startWith?.id ?? null} />
+        </div>
       </main>
     </>
   );

@@ -9,6 +9,8 @@ import type { DailyGame } from "@/lib/games/list";
 import { loadTopicPath } from "@/lib/jobs/path";
 import { loadTopicChoices } from "@/lib/jobs/topics";
 import { INBOX_LIMIT } from "@/lib/rules/constants";
+import { canStartExtra } from "@/lib/rules/extra";
+import { arrivalTime } from "@/lib/rules/time-zones";
 import { addDays, daysBetween, formatDate, localDate } from "@/lib/rules/dates";
 import { levelName } from "@/lib/rules/levels";
 import { milestoneMessage } from "@/lib/rules/milestones";
@@ -33,7 +35,7 @@ export default async function HomePage() {
   const choices = await loadTopicChoices(db(), user.id);
   const topicsOn = choices.topics.filter((t) => t.interest > 0);
   // Extra lessons count toward Home, so Start and Surprise me only show while there's room.
-  const roomForExtra = home.waiting.length < INBOX_LIMIT && home.extrasLeftToday > 0;
+  const roomForExtra = canStartExtra(home.waiting.length, home.extrasLeftToday);
   const doneForToday = home.waiting.length < INBOX_LIMIT && home.extrasLeftToday === 0;
   const [current, ...others] = home.waiting;
   const suggested = suggestTopic(choices.topics);
@@ -49,8 +51,8 @@ export default async function HomePage() {
   const suggestedCount = suggested ? (suggested.progress?.total ?? suggested.lessonCount) : 0;
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <Greeting home={home} year={year} />
+    <div className="max-w-2xl">
+      <Greeting home={home} year={year} now={now} />
 
       {current && path && stop ? (
         <section aria-labelledby="today-heading" className="mt-8">
@@ -187,7 +189,7 @@ export default async function HomePage() {
                   {waiting ? (
                     <Link
                       href={`/lessons/${waiting.lessonId}`}
-                      className="inline-flex min-h-11 items-center text-right underline decoration-1 underline-offset-4 hover:text-accent hover:no-underline"
+                      className="inline-flex min-h-11 items-center text-right font-semibold underline underline-offset-4 hover:text-accent hover:no-underline"
                     >
                       Read {waiting.title}
                     </Link>
@@ -219,7 +221,7 @@ export default async function HomePage() {
   );
 }
 
-function Greeting({ home, year }: { home: HomeView; year: number }) {
+function Greeting({ home, year, now }: { home: HomeView; year: number; now: Date }) {
   const name = home.displayName ? `, ${home.displayName}` : "";
   let headline: string;
   let line: React.ReactNode;
@@ -267,7 +269,7 @@ function Greeting({ home, year }: { home: HomeView; year: number }) {
     );
   } else {
     headline = `You're all caught up${name}.`;
-    line = "Your next lesson arrives at 8am Eastern.";
+    line = `Your next lesson arrives at about ${arrivalTime(home.timeZone, now)}.`;
   }
   return (
     <header>

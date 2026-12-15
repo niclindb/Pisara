@@ -169,7 +169,7 @@ export default async function AuthorHome() {
   const categoryIds = tree.categories.map((c) => c.id);
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       <PageTitle note="Each category holds topics, and each topic holds a path of lessons. Learners see a topic once a lesson in it is published.">
         Categories and topics
       </PageTitle>

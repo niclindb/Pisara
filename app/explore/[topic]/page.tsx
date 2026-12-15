@@ -75,7 +75,7 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
   );
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="max-w-3xl">
       <nav aria-label="Breadcrumb" className="mb-6 text-[15px] text-text-muted">
         <Link href="/explore" className="underline-offset-4 hover:text-text hover:underline">
           Topics
@@ -110,7 +110,7 @@ export default async function TopicPage({ params }: { params: Promise<{ topic: s
           {waiting ? (
             <Link
               href={`/lessons/${waiting.lessonId}`}
-              className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-accent hover:no-underline"
+              className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-accent hover:no-underline"
             >
               Read {waiting.title}
             </Link>

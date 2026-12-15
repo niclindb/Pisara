@@ -17,7 +17,7 @@ export default async function RecapPage({ params }: { params: Promise<{ id: stri
   if (!recap || recap.recapId !== id) {
     if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
     return (
-      <div className="mx-auto max-w-[44rem]">
+      <div className="max-w-[44rem]">
         <PageTitle>Weekly recap</PageTitle>
         <p className="mb-5">This recap is done. A new one comes next week.</p>
         <LinkButton href="/home" variant="secondary">
@@ -27,7 +27,7 @@ export default async function RecapPage({ params }: { params: Promise<{ id: stri
     );
   }
   return (
-    <div className="mx-auto max-w-[44rem]">
+    <div className="max-w-[44rem]">
       <PageTitle note="A few questions on this week's lessons, one at a time.">Weekly recap</PageTitle>
       <RecapQuiz questions={recap.questions} grade={submitRecapAction.bind(null, recap.recapId)} />
     </div>

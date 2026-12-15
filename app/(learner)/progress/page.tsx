@@ -29,7 +29,7 @@ export default async function ProgressPage() {
   const review = progress.reviewRemembered;
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <PageTitle
         note={
           <>

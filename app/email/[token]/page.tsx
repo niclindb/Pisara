@@ -18,10 +18,10 @@ export default async function EmailPreferencesPage({ params }: { params: Promise
   const prefs = await loadEmailPreferences(db(), decodeURIComponent(token), env.unsubscribeSecret(), new Date());
   return (
     <>
-      <header className="mx-auto w-full max-w-md px-4 pt-6">
+      <header className="mx-auto w-full max-w-5xl px-4 py-3 sm:px-6">
         <Wordmark />
       </header>
-      <main id="main" className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12">
+      <main id="main" className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 py-12 sm:px-6 [&>*]:max-w-md">
         {!prefs ? (
           <>
             <h1 className="text-[40px] font-light leading-[1.05] tracking-[-0.02em]">This link doesn&rsquo;t work</h1>

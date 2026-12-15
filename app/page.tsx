@@ -143,7 +143,7 @@ export default async function Landing() {
                 <li key={t.id} className="border-t border-hairline py-5">
                   <Link
                     href={`/explore/${t.id}/preview`}
-                    className="text-[19px] font-semibold leading-snug underline-offset-4 hover:text-accent hover:underline"
+                    className="text-[19px] font-semibold leading-snug underline decoration-1 underline-offset-4 hover:text-accent hover:no-underline"
                   >
                     {t.name}
                   </Link>

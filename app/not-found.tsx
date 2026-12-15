@@ -16,7 +16,7 @@ export default function NotFound() {
         <p className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
           <LinkButton href="/">Go to Pisara</LinkButton>
           <Link href="/explore" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-accent hover:no-underline">
-            Browse topics
+            Topics
           </Link>
         </p>
       </main>

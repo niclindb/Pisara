@@ -21,7 +21,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
   const year = new Date().getUTCFullYear();
   const withProgress = choices.topics.filter((t) => (t.progress?.read ?? 0) > 0);
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <PageTitle note="Every lesson you've read, newest first.">History</PageTitle>
       {withProgress.length > 1 && (
         <form method="get" className="mb-8 flex flex-wrap items-end gap-3">

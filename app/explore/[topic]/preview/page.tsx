@@ -10,7 +10,16 @@ import { signUpFor } from "@/lib/server/paths";
 import { db } from "@/lib/server/db";
 import { gradePreviewQuizAction } from "../../actions";
 
-export const metadata: Metadata = { title: "Free lesson" };
+export async function generateMetadata({ params }: { params: Promise<{ topic: string }> }): Promise<Metadata> {
+  const { topic } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(topic)) return { title: "Free lesson" };
+  const lessonId = await previewLessonId(db(), topic);
+  if (!lessonId) return { title: "Free lesson" };
+  const [l] = await db()`
+    select l.title, t.name as topic_name from public.lessons l
+    join public.topics t on t.id = l.topic_id where l.id = ${lessonId}`;
+  return { title: l ? `${l.title} · Free ${l.topic_name} lesson` : "Free lesson" };
+}
 
 // The free preview (A9): a topic's first published lesson, practice problems
 // and quiz. Nothing is saved. Visitors see the sign-up offer right after the
